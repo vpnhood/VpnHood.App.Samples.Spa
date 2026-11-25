@@ -278,7 +278,7 @@ function edgeToEdgeHeight(bottom: boolean): string{
         :nav="true"
         density="compact"
         class="opacity-80"
-        href="https://github.com/vpnhood/VpnHood/wiki/VpnHood-Manager"
+        href="https://www.vpnhood.com/self-hosted-vpn/"
         @click="emit('update:modelValue',false)"
         target="_blank">
 
