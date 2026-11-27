@@ -3,15 +3,14 @@ $curDir = $PSScriptRoot;
 # variables
 $projectFile="$curDir/VpnHood.AppLogic.Api.SwaggerHost.csproj";
 $namespace = "VpnHood.Client.Api";
-$nswagFile = "$curDir/Api/Api.nswag";
-$outBaseFile = "VpnHood.Client.Api";
+$nswagFile = "$curDir/VpnHood.Client.Api.nswag";
 $noBuild = $false;
 
-# calculated
-$outputFile = "$curDir/Api/$outBaseFile.ts";
+# the SPA beside this host is the one consumer of the client, so NSwag writes it there
+$outputFile = [System.IO.Path]::GetFullPath("$curDir/../VpnHood.AppUi.Presentation.Classic.Spa/src/services/VpnHood.Client.Api.ts");
 
 # run; nswag is a local dotnet tool, so it must run from the manifest root (./.config)
-$variables="/variables:namespace=$namespace,apiBaseFile=$outBaseFile,projectFile=$projectFile,nobuid=$noBuild";
+$variables="/variables:namespace=$namespace,output=$outputFile,projectFile=$projectFile,nobuid=$noBuild";
 Push-Location $curDir;
 try {
 	dotnet tool restore;
@@ -35,13 +34,4 @@ $client = [regex]::Replace($client, '(?m)^(?<open>[ \t]*/\*\*)(?<body>.*)(?<clos
 	$m.Groups['open'].Value + $m.Groups['body'].Value.Replace('*/', '*\/') + $m.Groups['close'].Value
 });
 [System.IO.File]::WriteAllText($outputFile, $client, [System.Text.UTF8Encoding]::new($false));
-
-# the SPA beside this host is the one consumer of the client
-$uiProjectTarget = Join-Path $PSScriptRoot "..\VpnHood.AppUi.Presentation.Classic.Spa\src\services\VpnHood.Client.Api.ts";
-if (Test-Path $uiProjectTarget) {
-	Copy-Item $outputFile $uiProjectTarget -Force;
-	Write-Host "Output has been copied to the SPA. $uiProjectTarget";
-}
-else {
-	Write-Host "Could not update the SPA. $uiProjectTarget" -ForegroundColor Yellow;
-}
+Write-Host "The SPA's client is made. $outputFile";

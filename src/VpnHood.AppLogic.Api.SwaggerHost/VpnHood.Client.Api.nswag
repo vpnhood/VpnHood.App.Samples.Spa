@@ -80,7 +80,7 @@
       "templateDirectory": null,
       "serviceHost": null,
       "serviceSchemes": null,
-      "output": "$(apiBaseFile).ts",
+      "output": "$(output)",
       "newLineBehavior": "Auto"
     }
   }
