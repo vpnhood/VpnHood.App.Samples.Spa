@@ -75,8 +75,14 @@ try {
   // in through the app, so the back button stays in it and runs the page's leave guard, which saves
   await page.goto(`${SPA}/split-tunneling`);
   await page.waitForLoadState('networkidle');
+  // The page loads its lists when it mounts and writes them over the text areas: an entry filled before
+  // they arrive is lost, and the leave guard, seeing no change, saves nothing. On a cold dev server the
+  // load can start after the network has gone idle, so the test waits for the load itself.
+  const listsLoaded = page.waitForResponse(response => response.request().method() === 'GET' &&
+    new URL(response.url()).pathname === '/api/app/split-by-domains');
   await page.getByText(en.SPLIT_DOMAINS, { exact: true }).first().click();
   await page.waitForURL('**/split-tunneling/split-domains');
+  await listsLoaded;
   await page.waitForLoadState('networkidle');
 
   await page.locator('textarea:visible').first().fill(entry);

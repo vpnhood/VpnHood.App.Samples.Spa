@@ -177,10 +177,10 @@ public class AppController : ControllerBase, IAppApi
         throw new SwaggerOnlyException();
     }
 
-    // Not on IAppApi and not routed anywhere: it exists so the generator emits these two enums,
-    // which a UI reads off an ApiError and a session status but no call ever returns on its own.
+    // Not on IAppApi and not routed anywhere: it exists so the generator emits these enums, which a
+    // UI reads off an ApiError and a session status but no call ever returns on its own.
     [HttpPost("process-types")]
-    public Task ProcessTypes(ExceptionType exceptionType, SessionErrorCode errorCode,
+    public Task ProcessTypes(ExceptionType exceptionType, SessionErrorCode errorCode, SplitEntryError splitEntryError,
         CancellationToken cancellationToken)
     {
         throw new SwaggerOnlyException();

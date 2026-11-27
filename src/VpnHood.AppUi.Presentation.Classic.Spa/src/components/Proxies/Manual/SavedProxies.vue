@@ -149,8 +149,7 @@ function createEmptyProxy(): ProxyEndPoint{
     protocol: ProxyProtocol.Http,
     isEnabled: true,
     username: '',
-    password: '',
-    url: ''
+    password: ''
   });
   return proxyEndpoint;
 }

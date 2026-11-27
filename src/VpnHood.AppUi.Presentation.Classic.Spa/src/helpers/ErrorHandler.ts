@@ -1,4 +1,4 @@
-import { ApiException, AppFeature, ExceptionType, SessionErrorCode } from '@/services/VpnHood.Client.Api';
+import { ApiException, AppFeature, ExceptionType, SessionErrorCode, SplitEntryError } from '@/services/VpnHood.Client.Api';
 import i18n from '@/locales/i18n';
 import { VpnHoodApp } from '@/services/VpnHoodApp';
 import router from '@/services/router';
@@ -290,10 +290,10 @@ export class ErrorHandler {
       return { text: err.message };
 
     switch (err.data?.Reason) {
-      case 'Asterisk':
+      case SplitEntryError.Asterisk:
         return { localeKey: 'SPLIT_DOMAIN_ASTERISK_ERROR', localeParams: { entry } };
 
-      case 'InvalidIpRange':
+      case SplitEntryError.InvalidIpRange:
         return { localeKey: 'SPLIT_IP_INVALID_ERROR', localeParams: { entry } };
 
       default:

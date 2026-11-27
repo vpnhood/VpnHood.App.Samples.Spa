@@ -1557,7 +1557,7 @@ export class AppClient {
         return Promise.resolve<void>(null as any);
     }
 
-    processTypes(exceptionType: ExceptionType, errorCode: SessionErrorCode, cancelToken?: CancelToken): Promise<void> {
+    processTypes(exceptionType: ExceptionType, errorCode: SessionErrorCode, splitEntryError: SplitEntryError, cancelToken?: CancelToken): Promise<void> {
         let url_ = this.baseUrl + "/api/app/process-types?";
         if (exceptionType === undefined || exceptionType === null)
             throw new globalThis.Error("The parameter 'exceptionType' must be defined and cannot be null.");
@@ -1567,6 +1567,10 @@ export class AppClient {
             throw new globalThis.Error("The parameter 'errorCode' must be defined and cannot be null.");
         else
             url_ += "errorCode=" + encodeURIComponent("" + errorCode) + "&";
+        if (splitEntryError === undefined || splitEntryError === null)
+            throw new globalThis.Error("The parameter 'splitEntryError' must be defined and cannot be null.");
+        else
+            url_ += "splitEntryError=" + encodeURIComponent("" + splitEntryError) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -3742,9 +3746,9 @@ AnotherStore. */
 
 /** Specifies where a subscription can be managed from this device, to cancel it or change its plan or payment, or why not. */
 export enum SubscriptionManagement {
-    AnotherStore = 0,
-    NotOnThisDevice = 1,
-    Available = 2,
+    AnotherStore = "AnotherStore",
+    NotOnThisDevice = "NotOnThisDevice",
+    Available = "Available",
 }
 
 /** Represents the premium code that serves an account. */
@@ -4428,6 +4432,8 @@ export class AppLinks implements IAppLinks {
     personalServer?: string | null;
     /** Gets the product's LinkedIn page, linked from the menu. */
     linkedIn?: string | null;
+    /** Gets the product's Facebook page, linked from the menu. */
+    facebook?: string | null;
     /** Gets the product's Instagram page, linked from the menu. */
     instagram?: string | null;
     /** Gets the product's X page, linked from the menu. */
@@ -4451,6 +4457,7 @@ export class AppLinks implements IAppLinks {
             this.feedback = _data["feedback"] !== undefined ? _data["feedback"] : null as any;
             this.personalServer = _data["personalServer"] !== undefined ? _data["personalServer"] : null as any;
             this.linkedIn = _data["linkedIn"] !== undefined ? _data["linkedIn"] : null as any;
+            this.facebook = _data["facebook"] !== undefined ? _data["facebook"] : null as any;
             this.instagram = _data["instagram"] !== undefined ? _data["instagram"] : null as any;
             this.x = _data["x"] !== undefined ? _data["x"] : null as any;
         }
@@ -4472,6 +4479,7 @@ export class AppLinks implements IAppLinks {
         data["feedback"] = this.feedback !== undefined ? this.feedback : null as any;
         data["personalServer"] = this.personalServer !== undefined ? this.personalServer : null as any;
         data["linkedIn"] = this.linkedIn !== undefined ? this.linkedIn : null as any;
+        data["facebook"] = this.facebook !== undefined ? this.facebook : null as any;
         data["instagram"] = this.instagram !== undefined ? this.instagram : null as any;
         data["x"] = this.x !== undefined ? this.x : null as any;
         return data;
@@ -4494,6 +4502,8 @@ export interface IAppLinks {
     personalServer?: string | null;
     /** Gets the product's LinkedIn page, linked from the menu. */
     linkedIn?: string | null;
+    /** Gets the product's Facebook page, linked from the menu. */
+    facebook?: string | null;
     /** Gets the product's Instagram page, linked from the menu. */
     instagram?: string | null;
     /** Gets the product's X page, linked from the menu. */
@@ -4695,7 +4705,7 @@ null for a region that is no country, as 419. */
     isDiagnosing!: boolean;
     /** Gets the protocol of the session's channel, or, while idle, the settings' one. */
     channelProtocol!: ChannelProtocol;
-    /** Gets a value indicating whether the settings' proxy mode has a proxy to use: the device's proxy where it has one, or the person's list where it is not empty. */
+    /** Gets a value indicating whether the settings' proxy mode puts the VPN behind a proxy: the device's proxy where it has one, or the person's list whatever it holds, as the VPN then connects through it or not at all. */
     isProxyEndPointActive!: boolean;
     /** Gets a value indicating whether the app has a promotion to show: its image is saved, the remote settings' promotion is on, and the current VPN profile is not premium; never in China. */
     promotionExists!: boolean;
@@ -4892,7 +4902,7 @@ null for a region that is no country, as 419. */
     isDiagnosing: boolean;
     /** Gets the protocol of the session's channel, or, while idle, the settings' one. */
     channelProtocol: ChannelProtocol;
-    /** Gets a value indicating whether the settings' proxy mode has a proxy to use: the device's proxy where it has one, or the person's list where it is not empty. */
+    /** Gets a value indicating whether the settings' proxy mode puts the VPN behind a proxy: the device's proxy where it has one, or the person's list whatever it holds, as the VPN then connects through it or not at all. */
     isProxyEndPointActive: boolean;
     /** Gets a value indicating whether the app has a promotion to show: its image is saved, the remote settings' promotion is on, and the current VPN profile is not premium; never in China. */
     promotionExists: boolean;
@@ -4955,11 +4965,15 @@ the split tunneling's settings say. */
     isTcpForwardingSupported!: boolean;
     /** Gets a value indicating whether the server takes TCP as packets over IPv4, which the TCP forwarding switch needs. */
     isTcpPacketSupported!: boolean;
+    /** Gets a value indicating whether the server's settings require TCP forwarding, its Cloak Mode, which applies the
+QUIC and UDP blocks as the switch does; a server whose adapter alone cannot take TCP packets requires nothing. An
+older server, which does not say, is taken to require it where it takes no TCP as packets at all. */
+    isTcpForwardingRequired!: boolean;
     /** Gets a value indicating whether the server carries the device's QUIC; where it does not, the client drops it as
-DropQuic does, whatever that says, while it forwards IPv4 TCP. */
+DropQuic does, whatever that says. */
     isQuicPacketSupported!: boolean;
     /** Gets a value indicating whether the server carries the device's UDP; where it does not, the client drops it as
-DropUdp does, whatever that says, while it forwards IPv4 TCP. */
+DropUdp does, whatever that says. */
     isUdpPacketSupported!: boolean;
 
     constructor(data?: IAppSessionInfo) {
@@ -4998,6 +5012,7 @@ DropUdp does, whatever that says, while it forwards IPv4 TCP. */
             }
             this.isTcpForwardingSupported = _data["isTcpForwardingSupported"] !== undefined ? _data["isTcpForwardingSupported"] : null as any;
             this.isTcpPacketSupported = _data["isTcpPacketSupported"] !== undefined ? _data["isTcpPacketSupported"] : null as any;
+            this.isTcpForwardingRequired = _data["isTcpForwardingRequired"] !== undefined ? _data["isTcpForwardingRequired"] : null as any;
             this.isQuicPacketSupported = _data["isQuicPacketSupported"] !== undefined ? _data["isQuicPacketSupported"] : null as any;
             this.isUdpPacketSupported = _data["isUdpPacketSupported"] !== undefined ? _data["isUdpPacketSupported"] : null as any;
         }
@@ -5030,6 +5045,7 @@ DropUdp does, whatever that says, while it forwards IPv4 TCP. */
         }
         data["isTcpForwardingSupported"] = this.isTcpForwardingSupported !== undefined ? this.isTcpForwardingSupported : null as any;
         data["isTcpPacketSupported"] = this.isTcpPacketSupported !== undefined ? this.isTcpPacketSupported : null as any;
+        data["isTcpForwardingRequired"] = this.isTcpForwardingRequired !== undefined ? this.isTcpForwardingRequired : null as any;
         data["isQuicPacketSupported"] = this.isQuicPacketSupported !== undefined ? this.isQuicPacketSupported : null as any;
         data["isUdpPacketSupported"] = this.isUdpPacketSupported !== undefined ? this.isUdpPacketSupported : null as any;
         return data;
@@ -5067,11 +5083,15 @@ the split tunneling's settings say. */
     isTcpForwardingSupported: boolean;
     /** Gets a value indicating whether the server takes TCP as packets over IPv4, which the TCP forwarding switch needs. */
     isTcpPacketSupported: boolean;
+    /** Gets a value indicating whether the server's settings require TCP forwarding, its Cloak Mode, which applies the
+QUIC and UDP blocks as the switch does; a server whose adapter alone cannot take TCP packets requires nothing. An
+older server, which does not say, is taken to require it where it takes no TCP as packets at all. */
+    isTcpForwardingRequired: boolean;
     /** Gets a value indicating whether the server carries the device's QUIC; where it does not, the client drops it as
-DropQuic does, whatever that says, while it forwards IPv4 TCP. */
+DropQuic does, whatever that says. */
     isQuicPacketSupported: boolean;
     /** Gets a value indicating whether the server carries the device's UDP; where it does not, the client drops it as
-DropUdp does, whatever that says, while it forwards IPv4 TCP. */
+DropUdp does, whatever that says. */
     isUdpPacketSupported: boolean;
 }
 
@@ -7025,13 +7045,14 @@ and again after a failure. */
     /** Gets or sets the protocol of the tunnel's packet channels. The default is Tcp. */
     channelProtocol!: ChannelProtocol;
     /** Gets or sets a value indicating whether the client drops the UDP bound for the tunnel, but to DNS's ports; it
-applies only while the client forwards IPv4 TCP, and then to either IP version. */
+applies as DropQuic does. */
     dropUdp!: boolean;
     /** Gets or sets a value indicating whether the client ends each TCP connection on the device and has the server
 open a new one, rather than carrying its packets. */
     useTcpForwarding!: boolean;
     /** Gets or sets a value indicating whether the client drops the QUIC bound for the tunnel, UDP to ports 80 and 443,
-so apps turn to TCP; it applies only while the client forwards IPv4 TCP, and then to either IP version. */
+so apps turn to TCP; it applies, to both IP versions, only while TCP forwarding is chosen, by
+UseTcpForwarding or by the server's Cloak Mode, not where the client takes it on by itself. */
     dropQuic!: boolean;
     /** Gets or sets a value indicating whether the person lets their use be reported anonymously, by the app and through
 the VPN's session. The default is true. */
@@ -7172,13 +7193,14 @@ and again after a failure. */
     /** Gets or sets the protocol of the tunnel's packet channels. The default is Tcp. */
     channelProtocol: ChannelProtocol;
     /** Gets or sets a value indicating whether the client drops the UDP bound for the tunnel, but to DNS's ports; it
-applies only while the client forwards IPv4 TCP, and then to either IP version. */
+applies as DropQuic does. */
     dropUdp: boolean;
     /** Gets or sets a value indicating whether the client ends each TCP connection on the device and has the server
 open a new one, rather than carrying its packets. */
     useTcpForwarding: boolean;
     /** Gets or sets a value indicating whether the client drops the QUIC bound for the tunnel, UDP to ports 80 and 443,
-so apps turn to TCP; it applies only while the client forwards IPv4 TCP, and then to either IP version. */
+so apps turn to TCP; it applies, to both IP versions, only while TCP forwarding is chosen, by
+UseTcpForwarding or by the server's Cloak Mode, not where the client takes it on by itself. */
     dropQuic: boolean;
     /** Gets or sets a value indicating whether the person lets their use be reported anonymously, by the app and through
 the VPN's session. The default is true. */
@@ -8181,6 +8203,12 @@ export enum ExceptionType {
     Billing = "BillingException",
 }
 
+/** Specifies why a split tunneling list refuses an entry (SplitEntryException). */
+export enum SplitEntryError {
+    Asterisk = "Asterisk",
+    InvalidIpRange = "InvalidIpRange",
+}
+
 /** Represents the person's rating of the app. */
 export class AppUserReview implements IAppUserReview {
     /** Gets or sets the rating, as the app's rating dialog gives it. */
@@ -8604,9 +8632,6 @@ Socks5://host:1080. The host is hashed as written, so a change of its case gives
     username?: string | null;
     /** Gets or sets the password, or null. */
     password?: string | null;
-    /** Gets the endpoint's URL, credentials included, as socks5://user:password@host:1080/?enabled=1. The
-query is there only for an enabled endpoint. */
-    url!: string;
 
     constructor(data?: IProxyEndPoint) {
         if (data) {
@@ -8626,7 +8651,6 @@ query is there only for an enabled endpoint. */
             this.port = _data["port"] !== undefined ? _data["port"] : null as any;
             this.username = _data["username"] !== undefined ? _data["username"] : null as any;
             this.password = _data["password"] !== undefined ? _data["password"] : null as any;
-            this.url = _data["url"] !== undefined ? _data["url"] : null as any;
         }
     }
 
@@ -8646,7 +8670,6 @@ query is there only for an enabled endpoint. */
         data["port"] = this.port !== undefined ? this.port : null as any;
         data["username"] = this.username !== undefined ? this.username : null as any;
         data["password"] = this.password !== undefined ? this.password : null as any;
-        data["url"] = this.url !== undefined ? this.url : null as any;
         return data;
     }
 }
@@ -8668,9 +8691,6 @@ Socks5://host:1080. The host is hashed as written, so a change of its case gives
     username?: string | null;
     /** Gets or sets the password, or null. */
     password?: string | null;
-    /** Gets the endpoint's URL, credentials included, as socks5://user:password@host:1080/?enabled=1. The
-query is there only for an enabled endpoint. */
-    url: string;
 }
 
 /** Specifies a proxy's protocol. */
