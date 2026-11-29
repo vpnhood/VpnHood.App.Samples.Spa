@@ -2228,6 +2228,59 @@ export class IntentsClient {
 
     }
 
+    requestLocalNetwork(openSettings: boolean, cancelToken?: CancelToken): Promise<boolean> {
+        let url_ = this.baseUrl + "/api/intents/request-local-network?";
+        if (openSettings === undefined || openSettings === null)
+            throw new globalThis.Error("The parameter 'openSettings' must be defined and cannot be null.");
+        else
+            url_ += "openSettings=" + encodeURIComponent("" + openSettings) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: AxiosRequestConfig = {
+            method: "POST",
+            url: url_,
+            headers: {
+                "Accept": "application/json"
+            },
+            cancelToken
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processRequestLocalNetwork(_response);
+        });
+    }
+
+    protected processRequestLocalNetwork(response: AxiosResponse): Promise<boolean> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            let result200: any = null;
+            let resultData200  = _responseText;
+                result200 = resultData200 !== undefined ? resultData200 : null as any;
+    
+            return Promise.resolve<boolean>(result200);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<boolean>(null as any);
+    }
+
     requestQuickLaunch( cancelToken?: CancelToken): Promise<boolean> {
         let url_ = this.baseUrl + "/api/intents/request-quick-launch";
         url_ = url_.replace(/[?&]$/, "");
@@ -4546,6 +4599,8 @@ export class DeviceIntentFeatures implements IDeviceIntentFeatures {
     isRequestQuickLaunchSupported!: boolean;
     /** Gets a value indicating whether the app can ask the person to let it show notifications. */
     isRequestNotificationSupported!: boolean;
+    /** Gets a value indicating whether the app can ask the person to let it reach the local network. */
+    isRequestLocalNetworkSupported!: boolean;
     /** Gets a value indicating whether the device has a private DNS setting, which can take the DNS past the VPN. */
     isPrivateDnsSettingsSupported!: boolean;
     /** Gets a value indicating whether the app can open the system's kill switch setting. */
@@ -4575,6 +4630,7 @@ export class DeviceIntentFeatures implements IDeviceIntentFeatures {
             this.isQuickLaunchSupported = _data["isQuickLaunchSupported"] !== undefined ? _data["isQuickLaunchSupported"] : null as any;
             this.isRequestQuickLaunchSupported = _data["isRequestQuickLaunchSupported"] !== undefined ? _data["isRequestQuickLaunchSupported"] : null as any;
             this.isRequestNotificationSupported = _data["isRequestNotificationSupported"] !== undefined ? _data["isRequestNotificationSupported"] : null as any;
+            this.isRequestLocalNetworkSupported = _data["isRequestLocalNetworkSupported"] !== undefined ? _data["isRequestLocalNetworkSupported"] : null as any;
             this.isPrivateDnsSettingsSupported = _data["isPrivateDnsSettingsSupported"] !== undefined ? _data["isPrivateDnsSettingsSupported"] : null as any;
             this.isKillSwitchSettingsSupported = _data["isKillSwitchSettingsSupported"] !== undefined ? _data["isKillSwitchSettingsSupported"] : null as any;
             this.isSettingsSupported = _data["isSettingsSupported"] !== undefined ? _data["isSettingsSupported"] : null as any;
@@ -4598,6 +4654,7 @@ export class DeviceIntentFeatures implements IDeviceIntentFeatures {
         data["isQuickLaunchSupported"] = this.isQuickLaunchSupported !== undefined ? this.isQuickLaunchSupported : null as any;
         data["isRequestQuickLaunchSupported"] = this.isRequestQuickLaunchSupported !== undefined ? this.isRequestQuickLaunchSupported : null as any;
         data["isRequestNotificationSupported"] = this.isRequestNotificationSupported !== undefined ? this.isRequestNotificationSupported : null as any;
+        data["isRequestLocalNetworkSupported"] = this.isRequestLocalNetworkSupported !== undefined ? this.isRequestLocalNetworkSupported : null as any;
         data["isPrivateDnsSettingsSupported"] = this.isPrivateDnsSettingsSupported !== undefined ? this.isPrivateDnsSettingsSupported : null as any;
         data["isKillSwitchSettingsSupported"] = this.isKillSwitchSettingsSupported !== undefined ? this.isKillSwitchSettingsSupported : null as any;
         data["isSettingsSupported"] = this.isSettingsSupported !== undefined ? this.isSettingsSupported : null as any;
@@ -4620,6 +4677,8 @@ export interface IDeviceIntentFeatures {
     isRequestQuickLaunchSupported: boolean;
     /** Gets a value indicating whether the app can ask the person to let it show notifications. */
     isRequestNotificationSupported: boolean;
+    /** Gets a value indicating whether the app can ask the person to let it reach the local network. */
+    isRequestLocalNetworkSupported: boolean;
     /** Gets a value indicating whether the device has a private DNS setting, which can take the DNS past the VPN. */
     isPrivateDnsSettingsSupported: boolean;
     /** Gets a value indicating whether the app can open the system's kill switch setting. */
@@ -4693,6 +4752,10 @@ null for a region that is no country, as 419. */
     systemBarsInfo!: SystemBarsInfo;
     /** Gets a value indicating whether the app may show notifications, or null where the device does not say. */
     isNotificationEnabled!: boolean | null;
+    /** Gets a value indicating whether the app may reach the local network: false only where the
+system keeps the app off it until the person allows it, as Android 17's Nearby devices
+(RequestLocalNetwork). */
+    isLocalNetworkAllowed!: boolean;
     /** Gets the device's private DNS, or null where the device cannot tell it. */
     systemPrivateDns!: PrivateDns | null;
     /** Gets or sets a value indicating whether the app waits for the UI's own ad to end. */
@@ -4763,6 +4826,7 @@ null for a region that is no country, as 419. */
             this.purchaseState = _data["purchaseState"] !== undefined ? _data["purchaseState"] : null as any;
             this.systemBarsInfo = _data["systemBarsInfo"] ? SystemBarsInfo.fromJS(_data["systemBarsInfo"]) : new SystemBarsInfo();
             this.isNotificationEnabled = _data["isNotificationEnabled"] !== undefined ? _data["isNotificationEnabled"] : null as any;
+            this.isLocalNetworkAllowed = _data["isLocalNetworkAllowed"] !== undefined ? _data["isLocalNetworkAllowed"] : null as any;
             this.systemPrivateDns = _data["systemPrivateDns"] ? PrivateDns.fromJS(_data["systemPrivateDns"]) : null as any;
             this.isWaitingForInternalAd = _data["isWaitingForInternalAd"] !== undefined ? _data["isWaitingForInternalAd"] : null as any;
             this.isAdPrivacyOptionsRequired = _data["isAdPrivacyOptionsRequired"] !== undefined ? _data["isAdPrivacyOptionsRequired"] : null as any;
@@ -4815,6 +4879,7 @@ null for a region that is no country, as 419. */
         data["purchaseState"] = this.purchaseState !== undefined ? this.purchaseState : null as any;
         data["systemBarsInfo"] = this.systemBarsInfo ? this.systemBarsInfo.toJSON() : null as any;
         data["isNotificationEnabled"] = this.isNotificationEnabled !== undefined ? this.isNotificationEnabled : null as any;
+        data["isLocalNetworkAllowed"] = this.isLocalNetworkAllowed !== undefined ? this.isLocalNetworkAllowed : null as any;
         data["systemPrivateDns"] = this.systemPrivateDns ? this.systemPrivateDns.toJSON() : null as any;
         data["isWaitingForInternalAd"] = this.isWaitingForInternalAd !== undefined ? this.isWaitingForInternalAd : null as any;
         data["isAdPrivacyOptionsRequired"] = this.isAdPrivacyOptionsRequired !== undefined ? this.isAdPrivacyOptionsRequired : null as any;
@@ -4890,6 +4955,10 @@ null for a region that is no country, as 419. */
     systemBarsInfo: SystemBarsInfo;
     /** Gets a value indicating whether the app may show notifications, or null where the device does not say. */
     isNotificationEnabled: boolean | null;
+    /** Gets a value indicating whether the app may reach the local network: false only where the
+system keeps the app off it until the person allows it, as Android 17's Nearby devices
+(RequestLocalNetwork). */
+    isLocalNetworkAllowed: boolean;
     /** Gets the device's private DNS, or null where the device cannot tell it. */
     systemPrivateDns: PrivateDns | null;
     /** Gets or sets a value indicating whether the app waits for the UI's own ad to end. */
@@ -5556,6 +5625,10 @@ Unstable. */
     waitingCount!: number;
     /** Gets a value indicating whether a rewarded ad can extend the session now. */
     canExtendByRewardedAd!: boolean;
+    /** Gets the minutes a rewarded ad adds to the session now, 0 for up to its access's end, or
+null where the server does not tell. The time is of the session's own kind, premium where
+IsPremiumSession is set and free otherwise: a session never changes between the two. */
+    extendByRewardedAdMinutes!: number | null;
     /** Gets the access's traffic quota, in bytes, as the server last reported it; 0 for none. */
     sessionMaxTraffic!: number;
     /** Gets when the session expires, in UTC, or null where the access manager reports no time. */
@@ -5604,6 +5677,7 @@ the server. */
             this.unstableCount = _data["unstableCount"] !== undefined ? _data["unstableCount"] : null as any;
             this.waitingCount = _data["waitingCount"] !== undefined ? _data["waitingCount"] : null as any;
             this.canExtendByRewardedAd = _data["canExtendByRewardedAd"] !== undefined ? _data["canExtendByRewardedAd"] : null as any;
+            this.extendByRewardedAdMinutes = _data["extendByRewardedAdMinutes"] !== undefined ? _data["extendByRewardedAdMinutes"] : null as any;
             this.sessionMaxTraffic = _data["sessionMaxTraffic"] !== undefined ? _data["sessionMaxTraffic"] : null as any;
             this.sessionExpirationTime = _data["sessionExpirationTime"] ? new Date(_data["sessionExpirationTime"].toString()) : null as any;
             this.activeClientCount = _data["activeClientCount"] !== undefined ? _data["activeClientCount"] : null as any;
@@ -5635,6 +5709,7 @@ the server. */
         data["unstableCount"] = this.unstableCount !== undefined ? this.unstableCount : null as any;
         data["waitingCount"] = this.waitingCount !== undefined ? this.waitingCount : null as any;
         data["canExtendByRewardedAd"] = this.canExtendByRewardedAd !== undefined ? this.canExtendByRewardedAd : null as any;
+        data["extendByRewardedAdMinutes"] = this.extendByRewardedAdMinutes !== undefined ? this.extendByRewardedAdMinutes : null as any;
         data["sessionMaxTraffic"] = this.sessionMaxTraffic !== undefined ? this.sessionMaxTraffic : null as any;
         data["sessionExpirationTime"] = this.sessionExpirationTime ? this.sessionExpirationTime.toISOString() : null as any;
         data["activeClientCount"] = this.activeClientCount !== undefined ? this.activeClientCount : null as any;
@@ -5678,6 +5753,10 @@ Unstable. */
     waitingCount: number;
     /** Gets a value indicating whether a rewarded ad can extend the session now. */
     canExtendByRewardedAd: boolean;
+    /** Gets the minutes a rewarded ad adds to the session now, 0 for up to its access's end, or
+null where the server does not tell. The time is of the session's own kind, premium where
+IsPremiumSession is set and free otherwise: a session never changes between the two. */
+    extendByRewardedAdMinutes: number | null;
     /** Gets the access's traffic quota, in bytes, as the server last reported it; 0 for none. */
     sessionMaxTraffic: number;
     /** Gets when the session expires, in UTC, or null where the access manager reports no time. */
@@ -7030,7 +7109,8 @@ export class UserSettings implements IUserSettings {
     isQuickLaunchPrompted!: boolean;
     /** Gets or sets the language the person chose for the UI, by its culture name, or null for the system's. */
     cultureCode?: string | null;
-    /** Gets or sets the client's country as the server last reported it, which the app takes as its region, or null for the device's. */
+    /** Gets or sets the client's country as the server last reported it, which the app takes as its region, or
+null for the device's. The app keeps its own: a UI's value on a save is not taken. */
     countryCode?: string | null;
     /** Gets or sets the current VPN profile's ID, or null. */
     vpnProfileId?: string | null;
@@ -7060,12 +7140,11 @@ the VPN's session. The default is true. */
     /** Gets or sets a value indicating whether the person has answered the usage-data question, which is asked where the law wants a yes first; until then, the switch's default counts for nothing there. */
     isAnonymousTrackerPrompted!: boolean;
     /** Gets or sets text of debug switches the developer gave, such as /disable-WebSocket, or
-null. */
+null. Set on the device itself: a save from another device that changes it is refused. */
     debugData1?: string | null;
-    /** Gets or sets a second text of debug switches the developer gave, or null. */
+    /** Gets or sets a second text of debug switches the developer gave, or null, set on the device
+itself as DebugData1 is. */
     debugData2?: string | null;
-    /** Gets or sets a value indicating whether the log redacts identifying values: addresses, endpoints, networks, IDs and host names. The default is true; a debug build logs them, and the app's own options may require the redaction. */
-    logAnonymous!: boolean;
     /** Gets or sets how the client orders the server token's addresses. The default is
 Auto, the token's own strategy. */
     endPointStrategy!: EndPointStrategy;
@@ -7112,7 +7191,6 @@ null one reads as none. */
             this.isAnonymousTrackerPrompted = _data["isAnonymousTrackerPrompted"] !== undefined ? _data["isAnonymousTrackerPrompted"] : null as any;
             this.debugData1 = _data["debugData1"] !== undefined ? _data["debugData1"] : null as any;
             this.debugData2 = _data["debugData2"] !== undefined ? _data["debugData2"] : null as any;
-            this.logAnonymous = _data["logAnonymous"] !== undefined ? _data["logAnonymous"] : null as any;
             this.endPointStrategy = _data["endPointStrategy"] !== undefined ? _data["endPointStrategy"] : null as any;
             this.dnsMode = _data["dnsMode"] !== undefined ? _data["dnsMode"] : null as any;
             this.proxySettings = _data["proxySettings"] ? AppProxySettings.fromJS(_data["proxySettings"]) : new AppProxySettings();
@@ -7154,7 +7232,6 @@ null one reads as none. */
         data["isAnonymousTrackerPrompted"] = this.isAnonymousTrackerPrompted !== undefined ? this.isAnonymousTrackerPrompted : null as any;
         data["debugData1"] = this.debugData1 !== undefined ? this.debugData1 : null as any;
         data["debugData2"] = this.debugData2 !== undefined ? this.debugData2 : null as any;
-        data["logAnonymous"] = this.logAnonymous !== undefined ? this.logAnonymous : null as any;
         data["endPointStrategy"] = this.endPointStrategy !== undefined ? this.endPointStrategy : null as any;
         data["dnsMode"] = this.dnsMode !== undefined ? this.dnsMode : null as any;
         data["proxySettings"] = this.proxySettings ? this.proxySettings.toJSON() : null as any;
@@ -7178,7 +7255,8 @@ export interface IUserSettings {
     isQuickLaunchPrompted: boolean;
     /** Gets or sets the language the person chose for the UI, by its culture name, or null for the system's. */
     cultureCode?: string | null;
-    /** Gets or sets the client's country as the server last reported it, which the app takes as its region, or null for the device's. */
+    /** Gets or sets the client's country as the server last reported it, which the app takes as its region, or
+null for the device's. The app keeps its own: a UI's value on a save is not taken. */
     countryCode?: string | null;
     /** Gets or sets the current VPN profile's ID, or null. */
     vpnProfileId?: string | null;
@@ -7208,12 +7286,11 @@ the VPN's session. The default is true. */
     /** Gets or sets a value indicating whether the person has answered the usage-data question, which is asked where the law wants a yes first; until then, the switch's default counts for nothing there. */
     isAnonymousTrackerPrompted: boolean;
     /** Gets or sets text of debug switches the developer gave, such as /disable-WebSocket, or
-null. */
+null. Set on the device itself: a save from another device that changes it is refused. */
     debugData1?: string | null;
-    /** Gets or sets a second text of debug switches the developer gave, or null. */
+    /** Gets or sets a second text of debug switches the developer gave, or null, set on the device
+itself as DebugData1 is. */
     debugData2?: string | null;
-    /** Gets or sets a value indicating whether the log redacts identifying values: addresses, endpoints, networks, IDs and host names. The default is true; a debug build logs them, and the app's own options may require the redaction. */
-    logAnonymous: boolean;
     /** Gets or sets how the client orders the server token's addresses. The default is
 Auto, the token's own strategy. */
     endPointStrategy: EndPointStrategy;
@@ -7748,6 +7825,10 @@ export class ClientPolicy implements IClientPolicy {
     /** Gets the minutes of an ordinary connection after a rewarded ad, 0 for no limit, or null where
 none is offered (NormalByRewardedAd). */
     nbr?: number | null;
+    /** Gets the minutes of free time a rewarded ad adds to an ordinary connection made with no ad, 0 for up to the
+access's end, or null where an ad adds none; a connection after a rewarded ad gets
+NormalByRewardedAd's minutes for each ad instead. */
+    nebr?: number | null;
     /** Gets the minutes of a premium trial, 0 for no limit, or null where none is offered
 (PremiumByTrial). */
     pbt?: number | null;
@@ -7800,6 +7881,7 @@ it yet. */
             this.uo = _data["uo"] !== undefined ? _data["uo"] : null as any;
             this.n = _data["n"] !== undefined ? _data["n"] : null as any;
             this.nbr = _data["nbr"] !== undefined ? _data["nbr"] : null as any;
+            this.nebr = _data["nebr"] !== undefined ? _data["nebr"] : null as any;
             this.pbt = _data["pbt"] !== undefined ? _data["pbt"] : null as any;
             this.pbtdl = _data["pbtdl"] !== undefined ? _data["pbtdl"] : null as any;
             this.pbr = _data["pbr"] !== undefined ? _data["pbr"] : null as any;
@@ -7833,6 +7915,7 @@ it yet. */
         data["uo"] = this.uo !== undefined ? this.uo : null as any;
         data["n"] = this.n !== undefined ? this.n : null as any;
         data["nbr"] = this.nbr !== undefined ? this.nbr : null as any;
+        data["nebr"] = this.nebr !== undefined ? this.nebr : null as any;
         data["pbt"] = this.pbt !== undefined ? this.pbt : null as any;
         data["pbtdl"] = this.pbtdl !== undefined ? this.pbtdl : null as any;
         data["pbr"] = this.pbr !== undefined ? this.pbr : null as any;
@@ -7860,6 +7943,10 @@ export interface IClientPolicy {
     /** Gets the minutes of an ordinary connection after a rewarded ad, 0 for no limit, or null where
 none is offered (NormalByRewardedAd). */
     nbr?: number | null;
+    /** Gets the minutes of free time a rewarded ad adds to an ordinary connection made with no ad, 0 for up to the
+access's end, or null where an ad adds none; a connection after a rewarded ad gets
+NormalByRewardedAd's minutes for each ad instead. */
+    nebr?: number | null;
     /** Gets the minutes of a premium trial, 0 for no limit, or null where none is offered
 (PremiumByTrial). */
     pbt?: number | null;
@@ -8199,6 +8286,7 @@ export enum ExceptionType {
     AdBlocker = "AdBlockerException",
     RequestQuickLaunch = "RequestQuickLaunchException",
     VpnServiceRevoked = "VpnServiceRevokedException",
+    LocalNetworkNotAllowed = "LocalNetworkNotAllowedException",
     SplitEntry = "SplitEntryException",
     Billing = "BillingException",
 }
@@ -8265,6 +8353,10 @@ export enum ShowAdResult {
 export class RemoteAccessState implements IRemoteAccessState {
     /** Gets a value indicating whether the local network can reach the app now: a pairing screen holds it, or it is always on. */
     isActive!: boolean;
+    /** Gets a value indicating whether the system lets the local network reach the app: false while
+the person has not allowed it, as Android 17's Nearby devices, so no phone gets an answer at
+Urls. */
+    isLocalNetworkAllowed!: boolean;
     /** Gets a value indicating whether the listener is on for the whole run, as in a debug build or with the
 /remote-access command, so no screen holds it and closing one changes nothing. */
     isAlwaysOn!: boolean;
@@ -8291,6 +8383,7 @@ closed tab ages out, and two browsers on one phone count once. */
     init(_data?: any) {
         if (_data) {
             this.isActive = _data["isActive"] !== undefined ? _data["isActive"] : null as any;
+            this.isLocalNetworkAllowed = _data["isLocalNetworkAllowed"] !== undefined ? _data["isLocalNetworkAllowed"] : null as any;
             this.isAlwaysOn = _data["isAlwaysOn"] !== undefined ? _data["isAlwaysOn"] : null as any;
             if (Array.isArray(_data["urls"])) {
                 this.urls = [] as any;
@@ -8321,6 +8414,7 @@ closed tab ages out, and two browsers on one phone count once. */
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["isActive"] = this.isActive !== undefined ? this.isActive : null as any;
+        data["isLocalNetworkAllowed"] = this.isLocalNetworkAllowed !== undefined ? this.isLocalNetworkAllowed : null as any;
         data["isAlwaysOn"] = this.isAlwaysOn !== undefined ? this.isAlwaysOn : null as any;
         if (Array.isArray(this.urls)) {
             data["urls"] = [];
@@ -8340,6 +8434,10 @@ closed tab ages out, and two browsers on one phone count once. */
 export interface IRemoteAccessState {
     /** Gets a value indicating whether the local network can reach the app now: a pairing screen holds it, or it is always on. */
     isActive: boolean;
+    /** Gets a value indicating whether the system lets the local network reach the app: false while
+the person has not allowed it, as Android 17's Nearby devices, so no phone gets an answer at
+Urls. */
+    isLocalNetworkAllowed: boolean;
     /** Gets a value indicating whether the listener is on for the whole run, as in a debug build or with the
 /remote-access command, so no screen holds it and closing one changes nothing. */
     isAlwaysOn: boolean;

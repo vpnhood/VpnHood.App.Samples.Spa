@@ -13,6 +13,21 @@ const locale = i18n.global.t;
 
 const showLoadingAdDialog = ref<boolean>(false);
 const locationOptions = computed(() => vhApp.data.state.vpnProfile?.selectedLocationInfo?.options);
+
+// What the ad gives, as the server tells it: time of the session's own kind, which never changes. A server that does
+// not tell gets the words of before, premium by the key's policy
+const extendMinutes = computed(() => vhApp.data.state.sessionStatus?.extendByRewardedAdMinutes ?? null);
+const isFreeExtension = computed(() =>
+  extendMinutes.value !== null && vhApp.data.state.sessionInfo?.isPremiumSession !== true);
+const extendTitle = computed(() => locale(isFreeExtension.value ? 'EXTEND_FREE_SESSION' : 'EXTEND_PREMIUM_SESSION'));
+const extendDescription = computed(() => {
+  const minutes = extendMinutes.value;
+  if (minutes === null)
+    return locale('EXTEND_BY_REWARDED_AD_DESC', {minutes: locationOptions.value?.premiumByRewardedAd ?? 0});
+  if (minutes === 0)
+    return locale('EXTEND_BY_REWARDED_AD_NO_LIMIT_DESC');
+  return locale(isFreeExtension.value ? 'EXTEND_FREE_BY_REWARDED_AD_DESC' : 'EXTEND_BY_REWARDED_AD_DESC', {minutes});
+});
 async function actionByConnectPlan(planId: MyConnectPlanId): Promise<void>{
   switch (planId) {
     case MyPlanId.premiumByPurchase:
@@ -54,7 +69,7 @@ async function showRewardedAd(){
         @click="router.go(-1)"
       />
 
-      <h3 class="mt-5 text-center" v-html="locale('EXTEND_PREMIUM_SESSION')" />
+      <h3 class="mt-5 text-center" v-html="extendTitle" />
     </div>
 
     <v-img
@@ -74,8 +89,7 @@ async function showRewardedAd(){
         :class="{'opacity-30': !vhApp.data.state.sessionStatus?.canExtendByRewardedAd}"
         icon="mdi-play-box-lock-open-outline"
         :title="locale('WATCH_REWARDED_AD')"
-        :description="locale('EXTEND_BY_REWARDED_AD_DESC', {minutes:
-            vhApp.data.state.vpnProfile?.selectedLocationInfo?.options.premiumByRewardedAd})"
+        :description="extendDescription"
         :button-text="locale('SHOW_AD')"
         :button-action-plan="ConnectPlanId.PremiumByRewardedAd"
         @action-by-plan="actionByConnectPlan"

@@ -8,6 +8,12 @@ namespace VpnHood.AppLogic.Api.SwaggerHost.Controllers;
 [Route("api/intents")]
 public class IntentsController : ControllerBase, IIntentsApi
 {
+    [HttpPost("request-local-network")]
+    public Task<bool> RequestLocalNetwork([FromQuery] bool openSettings, CancellationToken cancellationToken)
+    {
+        throw new SwaggerOnlyException();
+    }
+
     [HttpPost("request-quick-launch")]
     public Task<bool> RequestQuickLaunch(CancellationToken cancellationToken)
     {
