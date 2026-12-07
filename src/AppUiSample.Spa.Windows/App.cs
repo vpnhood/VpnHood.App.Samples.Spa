@@ -58,6 +58,8 @@ internal static class App
         var assets = context.PackagedAssetProvider;
 
         return new AppOptions(context, IsDebugMode) {
+            // the base of this sample's IDs, the same on every platform
+            AppIdBase = "com.vpnhood.sample.spa",
             PackageTitle = "VpnHoodSpaSample",
             CompanyName = "VpnHood",
             UiTheme = "blue",

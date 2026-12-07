@@ -46,6 +46,8 @@ public static class MauiProgram
 
         return new AppOptions(context, IsDebugMode)
         {
+            // the base of this sample's IDs, the same on every platform
+            AppIdBase = "com.vpnhood.sample.spa",
             PackageTitle = "VpnHoodSpaMauiSample",
             CompanyName = "VpnHood",
             UiTheme = "blue",
@@ -86,8 +88,9 @@ public static class MauiProgram
         VpnHoodAppMaui.Init(initParams);
 #endif
 
-        if (IsDebugMode)
-            builder.Logging.AddDebug();
+#if DEBUG
+        builder.Logging.AddDebug();
+#endif
 
         return builder.Build();
     }

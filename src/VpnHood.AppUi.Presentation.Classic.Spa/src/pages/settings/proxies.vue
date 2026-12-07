@@ -4,7 +4,6 @@ import AppBar from '@/components/AppBar.vue';
 import { VpnHoodApp } from '@/services/VpnHoodApp';
 import i18n from '@/locales/i18n';
 import { AppProxyMode } from '@/services/VpnHood.Client.Api';
-import DeviceProxy from '@/components/Proxies/DeviceProxy.vue';
 import ManualProxies from '@/components/Proxies/ManualProxies.vue';
 import { Util } from '@/helpers/Util';
 
@@ -13,7 +12,6 @@ const locale = i18n.global.t;
 
 const proxyModeItems = [
   { value: AppProxyMode.NoProxy, title: locale('NO_PROXY') },
-  { value: AppProxyMode.Device, title: locale('SYSTEM') },
   { value: AppProxyMode.Manual, title: locale('MANUAL') }
 ];
 
@@ -78,9 +76,6 @@ const proxyMode = computed<AppProxyMode>({
 
       <!-- Manual mode -->
       <manual-proxies v-if="proxyMode == AppProxyMode.Manual"/>
-
-      <!-- Device mode -->
-      <device-proxy v-else-if="proxyMode === AppProxyMode.Device" />
 
     </v-sheet>
 </template>

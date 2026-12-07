@@ -13,15 +13,6 @@ namespace VpnHood.AppLogic.Api.SwaggerHost.Controllers;
 public class ProxyEndPointController : ControllerBase, IProxyEndPointsApi
 {
     /// <summary>
-    /// Get the device information
-    /// </summary>
-    [HttpGet("device")]
-    public Task<AppProxyEndPointInfo?> GetDevice(CancellationToken cancellationToken)
-    {
-        throw new SwaggerOnlyException();
-    }
-
-    /// <summary>
     /// List all proxy endpoints
     /// </summary>
     [HttpGet]

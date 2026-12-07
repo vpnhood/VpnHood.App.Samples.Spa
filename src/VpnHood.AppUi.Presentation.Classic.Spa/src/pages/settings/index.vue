@@ -96,7 +96,7 @@ const isShowPrivacyAndSecuritySection = computed(() =>
       :is-show="isShowProxies"
       :status="{
         state: proxySelectedMode != AppProxyMode.NoProxy,
-        onText: proxySelectedMode === AppProxyMode.Device ? locale('SYSTEM') : locale('MANUAL'),
+        onText: locale('MANUAL'),
         offText: locale('NO_PROXY')
       }"
       :click="{name:'PROXIES'}"

@@ -228,4 +228,10 @@ public class AppController : ControllerBase, IAppApi
         throw new SwaggerOnlyException();
     }
 
+    [HttpPost("remote-access/password")]
+    public Task SetRemoteAccessPassword(RemoteAccessPasswordRequest request, CancellationToken cancellationToken)
+    {
+        throw new SwaggerOnlyException();
+    }
+
 }

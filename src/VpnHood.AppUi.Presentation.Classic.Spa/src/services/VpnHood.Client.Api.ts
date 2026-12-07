@@ -1951,6 +1951,54 @@ export class AppClient {
         }
         return Promise.resolve<void>(null as any);
     }
+
+    setRemoteAccessPassword(request: RemoteAccessPasswordRequest, cancelToken?: CancelToken): Promise<void> {
+        let url_ = this.baseUrl + "/api/app/remote-access/password";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_: AxiosRequestConfig = {
+            data: content_,
+            method: "POST",
+            url: url_,
+            headers: {
+                "Content-Type": "application/json",
+            },
+            cancelToken
+        };
+
+        return this.instance.request(options_).catch((_error: any) => {
+            if (isAxiosError(_error) && _error.response) {
+                return _error.response;
+            } else {
+                throw _error;
+            }
+        }).then((_response: AxiosResponse) => {
+            return this.processSetRemoteAccessPassword(_response);
+        });
+    }
+
+    protected processSetRemoteAccessPassword(response: AxiosResponse): Promise<void> {
+        const status = response.status;
+        let _headers: any = {};
+        if (response.headers && typeof response.headers === "object") {
+            for (const k in response.headers) {
+                if (response.headers.hasOwnProperty(k)) {
+                    _headers[k] = response.headers[k];
+                }
+            }
+        }
+        if (status === 200) {
+            const _responseText = response.data;
+            return Promise.resolve<void>(null as any);
+
+        } else if (status !== 200 && status !== 204) {
+            const _responseText = response.data;
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+        }
+        return Promise.resolve<void>(null as any);
+    }
 }
 
 export class BillingClient {
@@ -2699,54 +2747,6 @@ export class ProxyEndPointClient {
 
         this.baseUrl = baseUrl ?? "";
 
-    }
-
-    getDevice( cancelToken?: CancelToken): Promise<AppProxyEndPointInfo> {
-        let url_ = this.baseUrl + "/api/proxy-endpoints/device";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: AxiosRequestConfig = {
-            method: "GET",
-            url: url_,
-            headers: {
-                "Accept": "application/json"
-            },
-            cancelToken
-        };
-
-        return this.instance.request(options_).catch((_error: any) => {
-            if (isAxiosError(_error) && _error.response) {
-                return _error.response;
-            } else {
-                throw _error;
-            }
-        }).then((_response: AxiosResponse) => {
-            return this.processGetDevice(_response);
-        });
-    }
-
-    protected processGetDevice(response: AxiosResponse): Promise<AppProxyEndPointInfo> {
-        const status = response.status;
-        let _headers: any = {};
-        if (response.headers && typeof response.headers === "object") {
-            for (const k in response.headers) {
-                if (response.headers.hasOwnProperty(k)) {
-                    _headers[k] = response.headers[k];
-                }
-            }
-        }
-        if (status === 200) {
-            const _responseText = response.data;
-            let result200: any = null;
-            let resultData200  = _responseText;
-            result200 = AppProxyEndPointInfo.fromJS(resultData200);
-            return Promise.resolve<AppProxyEndPointInfo>(result200);
-
-        } else if (status !== 200 && status !== 204) {
-            const _responseText = response.data;
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-        }
-        return Promise.resolve<AppProxyEndPointInfo>(null as any);
     }
 
     list(search?: string | null | undefined, includeSucceeded?: boolean | undefined, includeFailed?: boolean | undefined, includeUnknown?: boolean | undefined, includeDisabled?: boolean | undefined, recordIndex?: number | null | undefined, recordCount?: number | null | undefined, cancelToken?: CancelToken): Promise<ListResultOfAppProxyEndPointInfo> {
@@ -4144,6 +4144,10 @@ that go with them where the tracker reports crashes. */
     /** Gets a value indicating whether the app has a listener a phone can pair with; without it, the remote access's
 calls throw, so the UI hides the pairing. */
     isRemoteAccessSupported!: boolean;
+    /** Gets a value indicating whether remote access is the app's own UI, on for the whole run, as on a box with no screen
+such as a router: its page asks for a password the person sets (IsRemoteAccessPasswordSet,
+SetRemoteAccessPassword) in place of a pairing. */
+    isRemoteAccessKept!: boolean;
     /** Gets a value indicating whether the settings may choose how a server's addresses are ordered (EndPointStrategy). */
     allowEndPointStrategy!: boolean;
     /** Gets or sets a value indicating whether the app shows ads. */
@@ -4220,6 +4224,7 @@ calls throw, so the UI hides the pairing. */
             }
             this.isProxySupported = _data["isProxySupported"] !== undefined ? _data["isProxySupported"] : null as any;
             this.isRemoteAccessSupported = _data["isRemoteAccessSupported"] !== undefined ? _data["isRemoteAccessSupported"] : null as any;
+            this.isRemoteAccessKept = _data["isRemoteAccessKept"] !== undefined ? _data["isRemoteAccessKept"] : null as any;
             this.allowEndPointStrategy = _data["allowEndPointStrategy"] !== undefined ? _data["allowEndPointStrategy"] : null as any;
             this.isAdSupported = _data["isAdSupported"] !== undefined ? _data["isAdSupported"] : null as any;
             this.isRewardedAdSupported = _data["isRewardedAdSupported"] !== undefined ? _data["isRewardedAdSupported"] : null as any;
@@ -4285,6 +4290,7 @@ calls throw, so the UI hides the pairing. */
         }
         data["isProxySupported"] = this.isProxySupported !== undefined ? this.isProxySupported : null as any;
         data["isRemoteAccessSupported"] = this.isRemoteAccessSupported !== undefined ? this.isRemoteAccessSupported : null as any;
+        data["isRemoteAccessKept"] = this.isRemoteAccessKept !== undefined ? this.isRemoteAccessKept : null as any;
         data["allowEndPointStrategy"] = this.allowEndPointStrategy !== undefined ? this.allowEndPointStrategy : null as any;
         data["isAdSupported"] = this.isAdSupported !== undefined ? this.isAdSupported : null as any;
         data["isRewardedAdSupported"] = this.isRewardedAdSupported !== undefined ? this.isRewardedAdSupported : null as any;
@@ -4373,6 +4379,10 @@ that go with them where the tracker reports crashes. */
     /** Gets a value indicating whether the app has a listener a phone can pair with; without it, the remote access's
 calls throw, so the UI hides the pairing. */
     isRemoteAccessSupported: boolean;
+    /** Gets a value indicating whether remote access is the app's own UI, on for the whole run, as on a box with no screen
+such as a router: its page asks for a password the person sets (IsRemoteAccessPasswordSet,
+SetRemoteAccessPassword) in place of a pairing. */
+    isRemoteAccessKept: boolean;
     /** Gets a value indicating whether the settings may choose how a server's addresses are ordered (EndPointStrategy). */
     allowEndPointStrategy: boolean;
     /** Gets or sets a value indicating whether the app shows ads. */
@@ -4780,6 +4790,9 @@ system keeps the app off it until the person allows it, as Android 17's Nearby d
     alwaysOnState!: AlwaysOnState | null;
     /** Gets a value indicating whether the app's kill switch blocks the internet with no session, but for the device-level split. */
     isKillSwitchBlocking!: boolean;
+    /** Gets a value indicating whether the page of a box with no screen asks for a password
+(IsRemoteAccessKept); until one is set, anyone on the local network can open it. */
+    isRemoteAccessPasswordSet!: boolean;
 
     constructor(data?: IAppState) {
         if (data) {
@@ -4839,6 +4852,7 @@ system keeps the app off it until the person allows it, as Android 17's Nearby d
             this.splitTunnelingState = _data["splitTunnelingState"] ? SplitTunnelingState.fromJS(_data["splitTunnelingState"]) : new SplitTunnelingState();
             this.alwaysOnState = _data["alwaysOnState"] ? AlwaysOnState.fromJS(_data["alwaysOnState"]) : null as any;
             this.isKillSwitchBlocking = _data["isKillSwitchBlocking"] !== undefined ? _data["isKillSwitchBlocking"] : null as any;
+            this.isRemoteAccessPasswordSet = _data["isRemoteAccessPasswordSet"] !== undefined ? _data["isRemoteAccessPasswordSet"] : null as any;
         }
     }
 
@@ -4892,6 +4906,7 @@ system keeps the app off it until the person allows it, as Android 17's Nearby d
         data["splitTunnelingState"] = this.splitTunnelingState ? this.splitTunnelingState.toJSON() : null as any;
         data["alwaysOnState"] = this.alwaysOnState ? this.alwaysOnState.toJSON() : null as any;
         data["isKillSwitchBlocking"] = this.isKillSwitchBlocking !== undefined ? this.isKillSwitchBlocking : null as any;
+        data["isRemoteAccessPasswordSet"] = this.isRemoteAccessPasswordSet !== undefined ? this.isRemoteAccessPasswordSet : null as any;
         return data;
     }
 }
@@ -4983,6 +4998,9 @@ system keeps the app off it until the person allows it, as Android 17's Nearby d
     alwaysOnState: AlwaysOnState | null;
     /** Gets a value indicating whether the app's kill switch blocks the internet with no session, but for the device-level split. */
     isKillSwitchBlocking: boolean;
+    /** Gets a value indicating whether the page of a box with no screen asks for a password
+(IsRemoteAccessKept); until one is set, anyone on the local network can open it. */
+    isRemoteAccessPasswordSet: boolean;
 }
 
 /** Specifies where the VPN's connection stands, as the app shows it. */
@@ -7526,7 +7544,6 @@ export interface IAppProxySettings {
 /** Specifies which proxy the app's VPN connects through. */
 export enum AppProxyMode {
     NoProxy = "NoProxy",
-    Device = "Device",
     Manual = "Manual",
 }
 
@@ -8357,11 +8374,13 @@ export class RemoteAccessState implements IRemoteAccessState {
 the person has not allowed it, as Android 17's Nearby devices, so no phone gets an answer at
 Urls. */
     isLocalNetworkAllowed!: boolean;
-    /** Gets a value indicating whether the listener is on for the whole run, as in a debug build or with the
-/remote-access command, so no screen holds it and closing one changes nothing. */
+    /** Gets a value indicating whether the listener is on for the whole run, as in a debug build, with the
+/remote-access command, or on a box with no screen, such as a router, so no screen holds it and closing one
+changes nothing. */
     isAlwaysOn!: boolean;
     /** Gets where a phone can reach the app, best first, each with the pairing token the listener asks for at the first
-request (none where it is always on); those of the last start or refresh, none before a start. */
+request (none on a debug build's or the /remote-access command's open door); those of the last start or
+refresh, none before a start. */
     urls!: string[];
     /** Gets the devices seen on the local network within the last few seconds: a paired page polls every second, so a
 closed tab ages out, and two browsers on one phone count once. */
@@ -8438,15 +8457,65 @@ export interface IRemoteAccessState {
 the person has not allowed it, as Android 17's Nearby devices, so no phone gets an answer at
 Urls. */
     isLocalNetworkAllowed: boolean;
-    /** Gets a value indicating whether the listener is on for the whole run, as in a debug build or with the
-/remote-access command, so no screen holds it and closing one changes nothing. */
+    /** Gets a value indicating whether the listener is on for the whole run, as in a debug build, with the
+/remote-access command, or on a box with no screen, such as a router, so no screen holds it and closing one
+changes nothing. */
     isAlwaysOn: boolean;
     /** Gets where a phone can reach the app, best first, each with the pairing token the listener asks for at the first
-request (none where it is always on); those of the last start or refresh, none before a start. */
+request (none on a debug build's or the /remote-access command's open door); those of the last start or
+refresh, none before a start. */
     urls: string[];
     /** Gets the devices seen on the local network within the last few seconds: a paired page polls every second, so a
 closed tab ages out, and two browsers on one phone count once. */
     connectedDevices: string[];
+}
+
+/** Represents a new password for the page of a box with no screen (IsRemoteAccessKept), as SetRemoteAccessPassword takes it. */
+export class RemoteAccessPasswordRequest implements IRemoteAccessPasswordRequest {
+    /** Gets the new password, of MinPasswordLength to MaxPasswordLength characters. */
+    newPassword!: string;
+    /** Gets the password set now, which a change asks for, or null while none is set
+(IsRemoteAccessPasswordSet). */
+    currentPassword?: string | null;
+
+    constructor(data?: IRemoteAccessPasswordRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.newPassword = _data["newPassword"] !== undefined ? _data["newPassword"] : null as any;
+            this.currentPassword = _data["currentPassword"] !== undefined ? _data["currentPassword"] : null as any;
+        }
+    }
+
+    static fromJS(data: any): RemoteAccessPasswordRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new RemoteAccessPasswordRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["newPassword"] = this.newPassword !== undefined ? this.newPassword : null as any;
+        data["currentPassword"] = this.currentPassword !== undefined ? this.currentPassword : null as any;
+        return data;
+    }
+}
+
+/** Represents a new password for the page of a box with no screen (IsRemoteAccessKept), as SetRemoteAccessPassword takes it. */
+export interface IRemoteAccessPasswordRequest {
+    /** Gets the new password, of MinPasswordLength to MaxPasswordLength characters. */
+    newPassword: string;
+    /** Gets the password set now, which a change asks for, or null while none is set
+(IsRemoteAccessPasswordSet). */
+    currentPassword?: string | null;
 }
 
 /** Represents a subscription's plan as the store prices it, in the currency the store quotes. */
@@ -8655,6 +8724,66 @@ as a store's build. */
     /** Gets a value indicating whether the person may go premium by typing a premium code: the server's policy offers
 it, and the build takes typed codes. */
     canGoPremiumByCode: boolean;
+}
+
+/** Represents one page of a list, with the size of the whole list. */
+export class ListResultOfAppProxyEndPointInfo implements IListResultOfAppProxyEndPointInfo {
+    /** Gets the page's items. */
+    items!: AppProxyEndPointInfo[];
+    /** Gets the number of items in the whole list. */
+    totalCount!: number;
+
+    constructor(data?: IListResultOfAppProxyEndPointInfo) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.items = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(AppProxyEndPointInfo.fromJS(item));
+            }
+            else {
+                this.items = null as any;
+            }
+            this.totalCount = _data["totalCount"] !== undefined ? _data["totalCount"] : null as any;
+        }
+    }
+
+    static fromJS(data: any): ListResultOfAppProxyEndPointInfo {
+        data = typeof data === 'object' ? data : {};
+        let result = new ListResultOfAppProxyEndPointInfo();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item ? item.toJSON() : null as any);
+        }
+        data["totalCount"] = this.totalCount !== undefined ? this.totalCount : null as any;
+        return data;
+    }
+}
+
+/** Represents one page of a list, with the size of the whole list. */
+export interface IListResultOfAppProxyEndPointInfo {
+    /** Gets the page's items. */
+    items: AppProxyEndPointInfo[];
+    /** Gets the number of items in the whole list. */
+    totalCount: number;
 }
 
 /** Represents a saved proxy: the proxy, how it has behaved, and where it is. */
@@ -8902,66 +9031,6 @@ export enum StatusQuality {
     Poor = "Poor",
     VeryPoor = "VeryPoor",
     Failed = "Failed",
-}
-
-/** Represents one page of a list, with the size of the whole list. */
-export class ListResultOfAppProxyEndPointInfo implements IListResultOfAppProxyEndPointInfo {
-    /** Gets the page's items. */
-    items!: AppProxyEndPointInfo[];
-    /** Gets the number of items in the whole list. */
-    totalCount!: number;
-
-    constructor(data?: IListResultOfAppProxyEndPointInfo) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-        if (!data) {
-            this.items = [];
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            if (Array.isArray(_data["items"])) {
-                this.items = [] as any;
-                for (let item of _data["items"])
-                    this.items!.push(AppProxyEndPointInfo.fromJS(item));
-            }
-            else {
-                this.items = null as any;
-            }
-            this.totalCount = _data["totalCount"] !== undefined ? _data["totalCount"] : null as any;
-        }
-    }
-
-    static fromJS(data: any): ListResultOfAppProxyEndPointInfo {
-        data = typeof data === 'object' ? data : {};
-        let result = new ListResultOfAppProxyEndPointInfo();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        if (Array.isArray(this.items)) {
-            data["items"] = [];
-            for (let item of this.items)
-                data["items"].push(item ? item.toJSON() : null as any);
-        }
-        data["totalCount"] = this.totalCount !== undefined ? this.totalCount : null as any;
-        return data;
-    }
-}
-
-/** Represents one page of a list, with the size of the whole list. */
-export interface IListResultOfAppProxyEndPointInfo {
-    /** Gets the page's items. */
-    items: AppProxyEndPointInfo[];
-    /** Gets the number of items in the whole list. */
-    totalCount: number;
 }
 
 /** Provides the values a typed-in proxy's address is completed with, for the parts it leaves out; null leaves a part out, or, for the port, to the protocol's default. A scheme must come from the address or from here. */
