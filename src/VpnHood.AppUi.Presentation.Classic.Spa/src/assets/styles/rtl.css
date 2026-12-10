@@ -1,11 +1,13 @@
 /*** ---------------------- Import font ------------------------ ***/
+/* Persian: Vazirmatn's Farsi-digits build, which draws 0-9 as Persian digits (its licence is
+   fonts/Vazirmatn-OFL.txt) */
 @font-face {
-    font-family: 'IranSans-Regular';
-    src: url('/assets/fonts/IRANSansMobile(FaNum).ttf') format('truetype');
+    font-family: 'Vazirmatn-Regular';
+    src: url('/assets/fonts/Vazirmatn-FD-Regular.ttf') format('truetype');
 }
 @font-face {
-    font-family: 'IranSans-Bold';
-    src: url('/assets/fonts/IRANSansMobile(FaNum)_Bold.ttf') format('truetype');
+    font-family: 'Vazirmatn-Bold';
+    src: url('/assets/fonts/Vazirmatn-FD-Bold.ttf') format('truetype');
 }
 @font-face {
     font-family: 'Noto-Regular';
@@ -31,7 +33,7 @@
 /*** ---------------------- Persian language ------------------------ ***/
 body.fa,
 body.fa *{
-    font-family: "IranSans-Regular", "English-Regular", sans-serif !important;
+    font-family: "Vazirmatn-Regular", "English-Regular", sans-serif !important;
 }
 
 body.fa h1,
@@ -49,7 +51,7 @@ body.fa .h6,
 body.fa .title,
 body.fa .v-application [class*="text-h"],
 body.fa .v-card-title{
-    font-family: "IranSans-Bold", "English-Bold", sans-serif !important;
+    font-family: "Vazirmatn-Bold", "English-Bold", sans-serif !important;
 }
 
 /*** ---------------------- Arabic language ------------------------ ***/
