@@ -4094,6 +4094,9 @@ export class AppDescriptor implements IAppDescriptor {
     isAccountSupported!: boolean;
     /** Gets a value indicating whether the app has in-app purchasing. */
     isBillingSupported!: boolean;
+    /** Gets the ID of the store the app sells through, as its in-app purchasing names it, such as googleplay or
+web, or null where it has none. */
+    storeId!: string | null;
     /** Gets the IDs of the sign-in methods the app offers (AuthProviders), as its
 account backend declares them; none where it has no account backend. */
     authProviderIds!: string[];
@@ -4121,6 +4124,10 @@ whose page names the Start menu's entry. */
     /** Gets a value indicating whether the settings turn the automatic update on and off, as a desktop's own updater
 does (GetAutomaticUpdate); a store keeps its own setting. */
     isAutomaticUpdateSupported!: boolean;
+    /** Gets the time of day, by the device's clock, at which the automatic update installs a newer version even while the
+VPN is in use, and connects the VPN again after, as a router's does; null where it installs only
+while the VPN is idle, or the app has no automatic update of its own. */
+    automaticUpdateTime!: string | null;
     /** Gets a value indicating whether this build has the IP-location data a split by country needs; without it, a
 country mode fails the connect, so the UI hides it. */
     isSplitCountrySupported!: boolean;
@@ -4189,6 +4196,7 @@ SetRemoteAccessPassword) in place of a pairing. */
             this.premium = _data["premium"] ? AppPremiumOptions.fromJS(_data["premium"]) : null as any;
             this.isAccountSupported = _data["isAccountSupported"] !== undefined ? _data["isAccountSupported"] : null as any;
             this.isBillingSupported = _data["isBillingSupported"] !== undefined ? _data["isBillingSupported"] : null as any;
+            this.storeId = _data["storeId"] !== undefined ? _data["storeId"] : null as any;
             if (Array.isArray(_data["authProviderIds"])) {
                 this.authProviderIds = [] as any;
                 for (let item of _data["authProviderIds"])
@@ -4207,6 +4215,7 @@ SetRemoteAccessPassword) in place of a pairing. */
             this.isKillSwitchSupported = _data["isKillSwitchSupported"] !== undefined ? _data["isKillSwitchSupported"] : null as any;
             this.killSwitchOffScriptPath = _data["killSwitchOffScriptPath"] !== undefined ? _data["killSwitchOffScriptPath"] : null as any;
             this.isAutomaticUpdateSupported = _data["isAutomaticUpdateSupported"] !== undefined ? _data["isAutomaticUpdateSupported"] : null as any;
+            this.automaticUpdateTime = _data["automaticUpdateTime"] !== undefined ? _data["automaticUpdateTime"] : null as any;
             this.isSplitCountrySupported = _data["isSplitCountrySupported"] !== undefined ? _data["isSplitCountrySupported"] : null as any;
             this.isUserReviewSupported = _data["isUserReviewSupported"] !== undefined ? _data["isUserReviewSupported"] : null as any;
             this.isAnonymousTrackerSupported = _data["isAnonymousTrackerSupported"] !== undefined ? _data["isAnonymousTrackerSupported"] : null as any;
@@ -4261,6 +4270,7 @@ SetRemoteAccessPassword) in place of a pairing. */
         data["premium"] = this.premium ? this.premium.toJSON() : null as any;
         data["isAccountSupported"] = this.isAccountSupported !== undefined ? this.isAccountSupported : null as any;
         data["isBillingSupported"] = this.isBillingSupported !== undefined ? this.isBillingSupported : null as any;
+        data["storeId"] = this.storeId !== undefined ? this.storeId : null as any;
         if (Array.isArray(this.authProviderIds)) {
             data["authProviderIds"] = [];
             for (let item of this.authProviderIds)
@@ -4276,6 +4286,7 @@ SetRemoteAccessPassword) in place of a pairing. */
         data["isKillSwitchSupported"] = this.isKillSwitchSupported !== undefined ? this.isKillSwitchSupported : null as any;
         data["killSwitchOffScriptPath"] = this.killSwitchOffScriptPath !== undefined ? this.killSwitchOffScriptPath : null as any;
         data["isAutomaticUpdateSupported"] = this.isAutomaticUpdateSupported !== undefined ? this.isAutomaticUpdateSupported : null as any;
+        data["automaticUpdateTime"] = this.automaticUpdateTime !== undefined ? this.automaticUpdateTime : null as any;
         data["isSplitCountrySupported"] = this.isSplitCountrySupported !== undefined ? this.isSplitCountrySupported : null as any;
         data["isUserReviewSupported"] = this.isUserReviewSupported !== undefined ? this.isUserReviewSupported : null as any;
         data["isAnonymousTrackerSupported"] = this.isAnonymousTrackerSupported !== undefined ? this.isAnonymousTrackerSupported : null as any;
@@ -4329,6 +4340,9 @@ export interface IAppDescriptor {
     isAccountSupported: boolean;
     /** Gets a value indicating whether the app has in-app purchasing. */
     isBillingSupported: boolean;
+    /** Gets the ID of the store the app sells through, as its in-app purchasing names it, such as googleplay or
+web, or null where it has none. */
+    storeId: string | null;
     /** Gets the IDs of the sign-in methods the app offers (AuthProviders), as its
 account backend declares them; none where it has no account backend. */
     authProviderIds: string[];
@@ -4356,6 +4370,10 @@ whose page names the Start menu's entry. */
     /** Gets a value indicating whether the settings turn the automatic update on and off, as a desktop's own updater
 does (GetAutomaticUpdate); a store keeps its own setting. */
     isAutomaticUpdateSupported: boolean;
+    /** Gets the time of day, by the device's clock, at which the automatic update installs a newer version even while the
+VPN is in use, and connects the VPN again after, as a router's does; null where it installs only
+while the VPN is idle, or the app has no automatic update of its own. */
+    automaticUpdateTime: string | null;
     /** Gets a value indicating whether this build has the IP-location data a split by country needs; without it, a
 country mode fails the connect, so the UI hides it. */
     isSplitCountrySupported: boolean;
@@ -4705,7 +4723,8 @@ export interface IDeviceIntentFeatures {
 
 /** Represents the app's state as it stands, which the UI polls to refresh. */
 export class AppState implements IAppState {
-    /** Gets when the app's settings last changed, which tells the UI to read them again. */
+    /** Gets when the app's settings or its VPN profiles last changed, which tells the UI to read them again: a key a
+server sends changes a profile's choices with nobody asking. */
     configTime!: Date;
     /** Gets when the account last changed, from any UI, or null where the build has no accounts (IsAccountSupported). */
     accountTime!: Date | null;
@@ -4778,6 +4797,9 @@ system keeps the app off it until the person allows it, as Android 17's Nearby d
     isDiagnosing!: boolean;
     /** Gets the protocol of the session's channel, or, while idle, the settings' one. */
     channelProtocol!: ChannelProtocol;
+    /** Gets a value indicating whether QUIC does not reach the server from the network the session is on, so the session
+takes TCP in place of a QUIC asked for; false while idle. */
+    isQuicUnreachable!: boolean;
     /** Gets a value indicating whether the settings' proxy mode puts the VPN behind a proxy: the device's proxy where it has one, or the person's list whatever it holds, as the VPN then connects through it or not at all. */
     isProxyEndPointActive!: boolean;
     /** Gets a value indicating whether the app has a promotion to show: its image is saved, the remote settings' promotion is on, and the current VPN profile is not premium; never in China. */
@@ -4846,6 +4868,7 @@ system keeps the app off it until the person allows it, as Android 17's Nearby d
             this.stateProgress = _data["stateProgress"] !== undefined ? _data["stateProgress"] : null as any;
             this.isDiagnosing = _data["isDiagnosing"] !== undefined ? _data["isDiagnosing"] : null as any;
             this.channelProtocol = _data["channelProtocol"] !== undefined ? _data["channelProtocol"] : null as any;
+            this.isQuicUnreachable = _data["isQuicUnreachable"] !== undefined ? _data["isQuicUnreachable"] : null as any;
             this.isProxyEndPointActive = _data["isProxyEndPointActive"] !== undefined ? _data["isProxyEndPointActive"] : null as any;
             this.promotionExists = _data["promotionExists"] !== undefined ? _data["promotionExists"] : null as any;
             this.tcpForwardingLockReason = _data["tcpForwardingLockReason"] !== undefined ? _data["tcpForwardingLockReason"] : null as any;
@@ -4900,6 +4923,7 @@ system keeps the app off it until the person allows it, as Android 17's Nearby d
         data["stateProgress"] = this.stateProgress !== undefined ? this.stateProgress : null as any;
         data["isDiagnosing"] = this.isDiagnosing !== undefined ? this.isDiagnosing : null as any;
         data["channelProtocol"] = this.channelProtocol !== undefined ? this.channelProtocol : null as any;
+        data["isQuicUnreachable"] = this.isQuicUnreachable !== undefined ? this.isQuicUnreachable : null as any;
         data["isProxyEndPointActive"] = this.isProxyEndPointActive !== undefined ? this.isProxyEndPointActive : null as any;
         data["promotionExists"] = this.promotionExists !== undefined ? this.promotionExists : null as any;
         data["tcpForwardingLockReason"] = this.tcpForwardingLockReason !== undefined ? this.tcpForwardingLockReason : null as any;
@@ -4913,7 +4937,8 @@ system keeps the app off it until the person allows it, as Android 17's Nearby d
 
 /** Represents the app's state as it stands, which the UI polls to refresh. */
 export interface IAppState {
-    /** Gets when the app's settings last changed, which tells the UI to read them again. */
+    /** Gets when the app's settings or its VPN profiles last changed, which tells the UI to read them again: a key a
+server sends changes a profile's choices with nobody asking. */
     configTime: Date;
     /** Gets when the account last changed, from any UI, or null where the build has no accounts (IsAccountSupported). */
     accountTime: Date | null;
@@ -4986,6 +5011,9 @@ system keeps the app off it until the person allows it, as Android 17's Nearby d
     isDiagnosing: boolean;
     /** Gets the protocol of the session's channel, or, while idle, the settings' one. */
     channelProtocol: ChannelProtocol;
+    /** Gets a value indicating whether QUIC does not reach the server from the network the session is on, so the session
+takes TCP in place of a QUIC asked for; false while idle. */
+    isQuicUnreachable: boolean;
     /** Gets a value indicating whether the settings' proxy mode puts the VPN behind a proxy: the device's proxy where it has one, or the person's list whatever it holds, as the VPN then connects through it or not at all. */
     isProxyEndPointActive: boolean;
     /** Gets a value indicating whether the app has a promotion to show: its image is saved, the remote settings' promotion is on, and the current VPN profile is not premium; never in China. */
@@ -7826,10 +7854,13 @@ null where the VPN profile has none. */
     clientPolicy: ClientPolicy | null;
 }
 
-/** Represents what an access key's issuer offers the people of a set of countries: free and premium plans, and which locations they may pick. */
+/** Represents what an access key's issuer offers the people of a set of countries, in the apps of a set of stores: free and premium plans, and which locations they may pick. */
 export class ClientPolicy implements IClientPolicy {
     /** Gets the country codes the policy is for; * stands for any country with no policy of its own. */
     ccs!: string[];
+    /** Gets the stores whose apps the policy is for, by their IDs (StoreId), or
+null or none for an app of any store. */
+    sts?: string[] | null;
     /** Gets the country codes of the locations free connections may use, or null. */
     free?: string[] | null;
     /** Gets a value indicating whether only the automatic location may be picked. */
@@ -7886,6 +7917,14 @@ it yet. */
             else {
                 this.ccs = null as any;
             }
+            if (Array.isArray(_data["sts"])) {
+                this.sts = [] as any;
+                for (let item of _data["sts"])
+                    this.sts!.push(item);
+            }
+            else {
+                this.sts = null as any;
+            }
             if (Array.isArray(_data["free"])) {
                 this.free = [] as any;
                 for (let item of _data["free"])
@@ -7923,6 +7962,11 @@ it yet. */
             for (let item of this.ccs)
                 data["ccs"].push(item);
         }
+        if (Array.isArray(this.sts)) {
+            data["sts"] = [];
+            for (let item of this.sts)
+                data["sts"].push(item);
+        }
         if (Array.isArray(this.free)) {
             data["free"] = [];
             for (let item of this.free)
@@ -7944,10 +7988,13 @@ it yet. */
     }
 }
 
-/** Represents what an access key's issuer offers the people of a set of countries: free and premium plans, and which locations they may pick. */
+/** Represents what an access key's issuer offers the people of a set of countries, in the apps of a set of stores: free and premium plans, and which locations they may pick. */
 export interface IClientPolicy {
     /** Gets the country codes the policy is for; * stands for any country with no policy of its own. */
     ccs: string[];
+    /** Gets the stores whose apps the policy is for, by their IDs (StoreId), or
+null or none for an app of any store. */
+    sts?: string[] | null;
     /** Gets the country codes of the locations free connections may use, or null. */
     free?: string[] | null;
     /** Gets a value indicating whether only the automatic location may be picked. */
@@ -8537,6 +8584,10 @@ export class SubscriptionPlan implements ISubscriptionPlan {
     /** Gets the page the plan is bought on, for a store that sells on the web, which the UI opens as any link; or
 null where the purchase happens in the app. */
     checkoutUrl?: string | null;
+    /** Gets the ID of the account the plan was priced for, as a store may price for the person signed in, as the web
+store does in their currency; or null where nobody was signed in, or the plan came from
+elsewhere. */
+    userId?: string | null;
 
     constructor(data?: ISubscriptionPlan) {
         if (data) {
@@ -8557,6 +8608,7 @@ null where the purchase happens in the app. */
             this.currencySymbol = _data["currencySymbol"] !== undefined ? _data["currencySymbol"] : null as any;
             this.currencyCode = _data["currencyCode"] !== undefined ? _data["currencyCode"] : null as any;
             this.checkoutUrl = _data["checkoutUrl"] !== undefined ? _data["checkoutUrl"] : null as any;
+            this.userId = _data["userId"] !== undefined ? _data["userId"] : null as any;
         }
     }
 
@@ -8577,6 +8629,7 @@ null where the purchase happens in the app. */
         data["currencySymbol"] = this.currencySymbol !== undefined ? this.currencySymbol : null as any;
         data["currencyCode"] = this.currencyCode !== undefined ? this.currencyCode : null as any;
         data["checkoutUrl"] = this.checkoutUrl !== undefined ? this.checkoutUrl : null as any;
+        data["userId"] = this.userId !== undefined ? this.userId : null as any;
         return data;
     }
 }
@@ -8600,6 +8653,10 @@ export interface ISubscriptionPlan {
     /** Gets the page the plan is bought on, for a store that sells on the web, which the UI opens as any link; or
 null where the purchase happens in the app. */
     checkoutUrl?: string | null;
+    /** Gets the ID of the account the plan was priced for, as a store may price for the person signed in, as the web
+store does in their currency; or null where nobody was signed in, or the plan came from
+elsewhere. */
+    userId?: string | null;
 }
 
 /** Represents the purchase the person chose. */
@@ -8652,6 +8709,10 @@ export class AppPurchaseOptions implements IAppPurchaseOptions {
     storeError!: ApiError | null;
     /** Gets the in-app store's plans, as the store prices them; none where it was not asked or has none. */
     subscriptionPlans!: SubscriptionPlan[];
+    /** Gets the signed-in account the store's plans are priced for, or null for plans priced with
+nobody signed in: a store may price for the person, as the web store does in their own currency, which each
+plan's checkout page names. */
+    userId!: string | null;
     /** Gets the server operator's own shop, or null where it names none or the build may not open one,
 as a store's build. */
     purchaseUrl!: string | null;
@@ -8683,6 +8744,7 @@ it, and the build takes typed codes. */
             else {
                 this.subscriptionPlans = null as any;
             }
+            this.userId = _data["userId"] !== undefined ? _data["userId"] : null as any;
             this.purchaseUrl = _data["purchaseUrl"] !== undefined ? _data["purchaseUrl"] : null as any;
             this.canGoPremiumByCode = _data["canGoPremiumByCode"] !== undefined ? _data["canGoPremiumByCode"] : null as any;
         }
@@ -8704,6 +8766,7 @@ it, and the build takes typed codes. */
             for (let item of this.subscriptionPlans)
                 data["subscriptionPlans"].push(item ? item.toJSON() : null as any);
         }
+        data["userId"] = this.userId !== undefined ? this.userId : null as any;
         data["purchaseUrl"] = this.purchaseUrl !== undefined ? this.purchaseUrl : null as any;
         data["canGoPremiumByCode"] = this.canGoPremiumByCode !== undefined ? this.canGoPremiumByCode : null as any;
         return data;
@@ -8718,6 +8781,10 @@ export interface IAppPurchaseOptions {
     storeError: ApiError | null;
     /** Gets the in-app store's plans, as the store prices them; none where it was not asked or has none. */
     subscriptionPlans: SubscriptionPlan[];
+    /** Gets the signed-in account the store's plans are priced for, or null for plans priced with
+nobody signed in: a store may price for the person, as the web store does in their own currency, which each
+plan's checkout page names. */
+    userId: string | null;
     /** Gets the server operator's own shop, or null where it names none or the build may not open one,
 as a store's build. */
     purchaseUrl: string | null;
