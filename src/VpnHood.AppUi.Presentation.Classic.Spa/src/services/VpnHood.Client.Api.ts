@@ -4096,7 +4096,7 @@ export class AppDescriptor implements IAppDescriptor {
     isBillingSupported!: boolean;
     /** Gets the ID of the store the app sells through, as its in-app purchasing names it, such as googleplay or
 web, or null where it has none. */
-    storeId!: string | null;
+    billingStoreId!: string | null;
     /** Gets the IDs of the sign-in methods the app offers (AuthProviders), as its
 account backend declares them; none where it has no account backend. */
     authProviderIds!: string[];
@@ -4196,7 +4196,7 @@ SetRemoteAccessPassword) in place of a pairing. */
             this.premium = _data["premium"] ? AppPremiumOptions.fromJS(_data["premium"]) : null as any;
             this.isAccountSupported = _data["isAccountSupported"] !== undefined ? _data["isAccountSupported"] : null as any;
             this.isBillingSupported = _data["isBillingSupported"] !== undefined ? _data["isBillingSupported"] : null as any;
-            this.storeId = _data["storeId"] !== undefined ? _data["storeId"] : null as any;
+            this.billingStoreId = _data["billingStoreId"] !== undefined ? _data["billingStoreId"] : null as any;
             if (Array.isArray(_data["authProviderIds"])) {
                 this.authProviderIds = [] as any;
                 for (let item of _data["authProviderIds"])
@@ -4270,7 +4270,7 @@ SetRemoteAccessPassword) in place of a pairing. */
         data["premium"] = this.premium ? this.premium.toJSON() : null as any;
         data["isAccountSupported"] = this.isAccountSupported !== undefined ? this.isAccountSupported : null as any;
         data["isBillingSupported"] = this.isBillingSupported !== undefined ? this.isBillingSupported : null as any;
-        data["storeId"] = this.storeId !== undefined ? this.storeId : null as any;
+        data["billingStoreId"] = this.billingStoreId !== undefined ? this.billingStoreId : null as any;
         if (Array.isArray(this.authProviderIds)) {
             data["authProviderIds"] = [];
             for (let item of this.authProviderIds)
@@ -4342,7 +4342,7 @@ export interface IAppDescriptor {
     isBillingSupported: boolean;
     /** Gets the ID of the store the app sells through, as its in-app purchasing names it, such as googleplay or
 web, or null where it has none. */
-    storeId: string | null;
+    billingStoreId: string | null;
     /** Gets the IDs of the sign-in methods the app offers (AuthProviders), as its
 account backend declares them; none where it has no account backend. */
     authProviderIds: string[];
@@ -7858,8 +7858,8 @@ null where the VPN profile has none. */
 export class ClientPolicy implements IClientPolicy {
     /** Gets the country codes the policy is for; * stands for any country with no policy of its own. */
     ccs!: string[];
-    /** Gets the stores whose apps the policy is for, by their IDs (StoreId), or
-null or none for an app of any store. */
+    /** Gets the stores whose apps the policy is for, by the IDs of the stores they sell through
+(BillingStoreId), or null or none for an app of any store. */
     sts?: string[] | null;
     /** Gets the country codes of the locations free connections may use, or null. */
     free?: string[] | null;
@@ -7992,8 +7992,8 @@ it yet. */
 export interface IClientPolicy {
     /** Gets the country codes the policy is for; * stands for any country with no policy of its own. */
     ccs: string[];
-    /** Gets the stores whose apps the policy is for, by their IDs (StoreId), or
-null or none for an app of any store. */
+    /** Gets the stores whose apps the policy is for, by the IDs of the stores they sell through
+(BillingStoreId), or null or none for an app of any store. */
     sts?: string[] | null;
     /** Gets the country codes of the locations free connections may use, or null. */
     free?: string[] | null;
