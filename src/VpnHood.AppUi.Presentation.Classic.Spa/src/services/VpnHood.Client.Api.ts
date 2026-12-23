@@ -4084,7 +4084,8 @@ export class AppDescriptor implements IAppDescriptor {
     isExcludeAppsSupported!: boolean;
     /** Gets a value indicating whether the split tunneling by app can include apps on this device. */
     isIncludeAppsSupported!: boolean;
-    /** Gets the theme's name, as blue or violet, which picks the UI's palette and its theme folder in the UI's store. */
+    /** Gets the theme's name, as blue or violet, or a product's own, which picks the UI's palette and its theme
+folder in the UI's store. */
     uiTheme!: string;
     /** Gets a value indicating whether the person may add an access key. */
     isAddAccessKeySupported!: boolean;
@@ -4104,8 +4105,10 @@ account backend declares them; none where it has no account backend. */
     isLicenseAgreementRequired!: boolean;
     /** Gets the app's links; a null link is one the UI hides. */
     links!: AppLinks;
-    /** Gets a value indicating whether the UI shows that the app is powered by VpnHood. */
+    /** Gets a value indicating whether the UI shows what the app is powered by. */
     showPoweredBy!: boolean;
+    /** Gets the words the UI's menu shows under Powered by, or null for the engine's name with its link. */
+    poweredByText!: string | null;
     /** Gets the path of the logo in the UI's store. */
     logoAssetPath!: string;
     /** Gets the name of the privacy consent's document in the UI's store, which the UI completes per language. */
@@ -4208,6 +4211,7 @@ SetRemoteAccessPassword) in place of a pairing. */
             this.isLicenseAgreementRequired = _data["isLicenseAgreementRequired"] !== undefined ? _data["isLicenseAgreementRequired"] : null as any;
             this.links = _data["links"] ? AppLinks.fromJS(_data["links"]) : new AppLinks();
             this.showPoweredBy = _data["showPoweredBy"] !== undefined ? _data["showPoweredBy"] : null as any;
+            this.poweredByText = _data["poweredByText"] !== undefined ? _data["poweredByText"] : null as any;
             this.logoAssetPath = _data["logoAssetPath"] !== undefined ? _data["logoAssetPath"] : null as any;
             this.privacyConsentAssetName = _data["privacyConsentAssetName"] !== undefined ? _data["privacyConsentAssetName"] : null as any;
             this.isQuicSupported = _data["isQuicSupported"] !== undefined ? _data["isQuicSupported"] : null as any;
@@ -4279,6 +4283,7 @@ SetRemoteAccessPassword) in place of a pairing. */
         data["isLicenseAgreementRequired"] = this.isLicenseAgreementRequired !== undefined ? this.isLicenseAgreementRequired : null as any;
         data["links"] = this.links ? this.links.toJSON() : null as any;
         data["showPoweredBy"] = this.showPoweredBy !== undefined ? this.showPoweredBy : null as any;
+        data["poweredByText"] = this.poweredByText !== undefined ? this.poweredByText : null as any;
         data["logoAssetPath"] = this.logoAssetPath !== undefined ? this.logoAssetPath : null as any;
         data["privacyConsentAssetName"] = this.privacyConsentAssetName !== undefined ? this.privacyConsentAssetName : null as any;
         data["isQuicSupported"] = this.isQuicSupported !== undefined ? this.isQuicSupported : null as any;
@@ -4330,7 +4335,8 @@ export interface IAppDescriptor {
     isExcludeAppsSupported: boolean;
     /** Gets a value indicating whether the split tunneling by app can include apps on this device. */
     isIncludeAppsSupported: boolean;
-    /** Gets the theme's name, as blue or violet, which picks the UI's palette and its theme folder in the UI's store. */
+    /** Gets the theme's name, as blue or violet, or a product's own, which picks the UI's palette and its theme
+folder in the UI's store. */
     uiTheme: string;
     /** Gets a value indicating whether the person may add an access key. */
     isAddAccessKeySupported: boolean;
@@ -4350,8 +4356,10 @@ account backend declares them; none where it has no account backend. */
     isLicenseAgreementRequired: boolean;
     /** Gets the app's links; a null link is one the UI hides. */
     links: AppLinks;
-    /** Gets a value indicating whether the UI shows that the app is powered by VpnHood. */
+    /** Gets a value indicating whether the UI shows what the app is powered by. */
     showPoweredBy: boolean;
+    /** Gets the words the UI's menu shows under Powered by, or null for the engine's name with its link. */
+    poweredByText: string | null;
     /** Gets the path of the logo in the UI's store. */
     logoAssetPath: string;
     /** Gets the name of the privacy consent's document in the UI's store, which the UI completes per language. */
@@ -4789,6 +4797,9 @@ system keeps the app off it until the person allows it, as Android 17's Nearby d
     systemPrivateDns!: PrivateDns | null;
     /** Gets or sets a value indicating whether the app waits for the UI's own ad to end. */
     isWaitingForInternalAd!: boolean | null;
+    /** Gets the video of the UI's own ad that the app waits for (IsWaitingForInternalAd), which a UI whose
+host plays one shows full screen before the ad's page, or null where the ad is the page alone. */
+    internalAdVideo!: InternalAdVideo | null;
     /** Gets a value indicating whether the privacy settings must offer the ad consent's form again, for the person to change their answer. */
     isAdPrivacyOptionsRequired!: boolean;
     /** Gets the progress of a long connect step, in percent, as the ad's load while the app waits for one, or null. */
@@ -4864,6 +4875,7 @@ takes TCP in place of a QUIC asked for; false while idle. */
             this.isLocalNetworkAllowed = _data["isLocalNetworkAllowed"] !== undefined ? _data["isLocalNetworkAllowed"] : null as any;
             this.systemPrivateDns = _data["systemPrivateDns"] ? PrivateDns.fromJS(_data["systemPrivateDns"]) : null as any;
             this.isWaitingForInternalAd = _data["isWaitingForInternalAd"] !== undefined ? _data["isWaitingForInternalAd"] : null as any;
+            this.internalAdVideo = _data["internalAdVideo"] ? InternalAdVideo.fromJS(_data["internalAdVideo"]) : null as any;
             this.isAdPrivacyOptionsRequired = _data["isAdPrivacyOptionsRequired"] !== undefined ? _data["isAdPrivacyOptionsRequired"] : null as any;
             this.stateProgress = _data["stateProgress"] !== undefined ? _data["stateProgress"] : null as any;
             this.isDiagnosing = _data["isDiagnosing"] !== undefined ? _data["isDiagnosing"] : null as any;
@@ -4919,6 +4931,7 @@ takes TCP in place of a QUIC asked for; false while idle. */
         data["isLocalNetworkAllowed"] = this.isLocalNetworkAllowed !== undefined ? this.isLocalNetworkAllowed : null as any;
         data["systemPrivateDns"] = this.systemPrivateDns ? this.systemPrivateDns.toJSON() : null as any;
         data["isWaitingForInternalAd"] = this.isWaitingForInternalAd !== undefined ? this.isWaitingForInternalAd : null as any;
+        data["internalAdVideo"] = this.internalAdVideo ? this.internalAdVideo.toJSON() : null as any;
         data["isAdPrivacyOptionsRequired"] = this.isAdPrivacyOptionsRequired !== undefined ? this.isAdPrivacyOptionsRequired : null as any;
         data["stateProgress"] = this.stateProgress !== undefined ? this.stateProgress : null as any;
         data["isDiagnosing"] = this.isDiagnosing !== undefined ? this.isDiagnosing : null as any;
@@ -5003,6 +5016,9 @@ system keeps the app off it until the person allows it, as Android 17's Nearby d
     systemPrivateDns: PrivateDns | null;
     /** Gets or sets a value indicating whether the app waits for the UI's own ad to end. */
     isWaitingForInternalAd: boolean | null;
+    /** Gets the video of the UI's own ad that the app waits for (IsWaitingForInternalAd), which a UI whose
+host plays one shows full screen before the ad's page, or null where the ad is the page alone. */
+    internalAdVideo: InternalAdVideo | null;
     /** Gets a value indicating whether the privacy settings must offer the ad consent's form again, for the person to change their answer. */
     isAdPrivacyOptionsRequired: boolean;
     /** Gets the progress of a long connect step, in percent, as the ad's load while the app waits for one, or null. */
@@ -5645,7 +5661,7 @@ export class AppSessionStatus implements IAppSessionStatus {
     connectorStat!: AppConnectorStat;
     /** Gets the tunnel's speed now, sent and received, in bytes per second. */
     speed!: Traffic;
-    /** Gets the traffic the tunnel carried in this session. */
+    /** Gets the session's traffic as the server counts it: what its tunnel carried, with the network's overhead. */
     sessionTraffic!: Traffic;
     /** Gets the traffic the client sent around the tunnel in this session, by the splits and while it waited for an ad. */
     sessionSplitTraffic!: Traffic;
@@ -5773,7 +5789,7 @@ export interface IAppSessionStatus {
     connectorStat: AppConnectorStat;
     /** Gets the tunnel's speed now, sent and received, in bytes per second. */
     speed: Traffic;
-    /** Gets the traffic the tunnel carried in this session. */
+    /** Gets the session's traffic as the server counts it: what its tunnel carried, with the network's overhead. */
     sessionTraffic: Traffic;
     /** Gets the traffic the client sent around the tunnel in this session, by the splits and while it waited for an ad. */
     sessionSplitTraffic: Traffic;
@@ -6919,6 +6935,54 @@ export interface IPrivateDns {
     isActive: boolean;
     /** Gets or sets the private DNS server's host name, or null where the system chooses it. */
     provider?: string | null;
+}
+
+/** Represents the video of the UI's own ad, which a UI whose host plays one shows full screen before the ad's page (InternalAdVideo). */
+export class InternalAdVideo implements IInternalAdVideo {
+    /** Gets the video's path among the app package's assets, as ads/internal-ad.mp4. */
+    assetPath!: string;
+    /** Gets the colour of the screen around the video, where its shape is not the screen's, as ARGB
+(ToArgb). */
+    backgroundColor!: number;
+
+    constructor(data?: IInternalAdVideo) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.assetPath = _data["assetPath"] !== undefined ? _data["assetPath"] : null as any;
+            this.backgroundColor = _data["backgroundColor"] !== undefined ? _data["backgroundColor"] : null as any;
+        }
+    }
+
+    static fromJS(data: any): InternalAdVideo {
+        data = typeof data === 'object' ? data : {};
+        let result = new InternalAdVideo();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["assetPath"] = this.assetPath !== undefined ? this.assetPath : null as any;
+        data["backgroundColor"] = this.backgroundColor !== undefined ? this.backgroundColor : null as any;
+        return data;
+    }
+}
+
+/** Represents the video of the UI's own ad, which a UI whose host plays one shows full screen before the ad's page (InternalAdVideo). */
+export interface IInternalAdVideo {
+    /** Gets the video's path among the app package's assets, as ads/internal-ad.mp4. */
+    assetPath: string;
+    /** Gets the colour of the screen around the video, where its shape is not the screen's, as ARGB
+(ToArgb). */
+    backgroundColor: number;
 }
 
 /** Specifies why the TCP forwarding switch is locked, if it is; it says nothing of what runs: the switch acts on IPv4, and IPv6 may go by TCP forwarding while it is off. */
