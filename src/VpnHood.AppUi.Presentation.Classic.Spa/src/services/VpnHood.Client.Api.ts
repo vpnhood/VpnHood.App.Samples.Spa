@@ -806,16 +806,10 @@ export class AppClient {
         return Promise.resolve<void>(null as any);
     }
 
-    diagnose(vpnProfileId?: string | null | undefined, serverLocation?: string | null | undefined, planId?: ConnectPlanId | undefined, cancelToken?: CancelToken): Promise<void> {
+    diagnose(vpnProfileId?: string | null | undefined, cancelToken?: CancelToken): Promise<void> {
         let url_ = this.baseUrl + "/api/app/diagnose?";
         if (vpnProfileId !== undefined && vpnProfileId !== null)
             url_ += "vpnProfileId=" + encodeURIComponent("" + vpnProfileId) + "&";
-        if (serverLocation !== undefined && serverLocation !== null)
-            url_ += "serverLocation=" + encodeURIComponent("" + serverLocation) + "&";
-        if (planId === null)
-            throw new globalThis.Error("The parameter 'planId' cannot be null.");
-        else if (planId !== undefined)
-            url_ += "planId=" + encodeURIComponent("" + planId) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: AxiosRequestConfig = {
@@ -4760,6 +4754,10 @@ server sends changes a profile's choices with nobody asking. */
     logExists!: boolean;
     /** Gets a value indicating whether the last connect was a diagnose, until the last error is cleared. */
     hasDiagnoseRequested!: boolean;
+    /** Gets a value indicating whether the last connect was a premium trial
+(PremiumByTrial) that did not connect, so the UI offers a diagnose with its error and
+not the trial again; false while the app is not idle. */
+    hasPremiumTrialFailed!: boolean;
     /** Gets a value indicating whether a changed setting needs a reconnect to apply, until the person clears it, connects or disconnects. */
     isReconnectRequired!: boolean;
     /** Gets the updater's status, or null where the app has no updater. */
@@ -4858,6 +4856,7 @@ takes TCP in place of a QUIC asked for; false while idle. */
             this.promptForLog = _data["promptForLog"] !== undefined ? _data["promptForLog"] : null as any;
             this.logExists = _data["logExists"] !== undefined ? _data["logExists"] : null as any;
             this.hasDiagnoseRequested = _data["hasDiagnoseRequested"] !== undefined ? _data["hasDiagnoseRequested"] : null as any;
+            this.hasPremiumTrialFailed = _data["hasPremiumTrialFailed"] !== undefined ? _data["hasPremiumTrialFailed"] : null as any;
             this.isReconnectRequired = _data["isReconnectRequired"] !== undefined ? _data["isReconnectRequired"] : null as any;
             this.updaterStatus = _data["updaterStatus"] ? AppUpdaterStatus.fromJS(_data["updaterStatus"]) : null as any;
             this.canDisconnect = _data["canDisconnect"] !== undefined ? _data["canDisconnect"] : null as any;
@@ -4914,6 +4913,7 @@ takes TCP in place of a QUIC asked for; false while idle. */
         data["promptForLog"] = this.promptForLog !== undefined ? this.promptForLog : null as any;
         data["logExists"] = this.logExists !== undefined ? this.logExists : null as any;
         data["hasDiagnoseRequested"] = this.hasDiagnoseRequested !== undefined ? this.hasDiagnoseRequested : null as any;
+        data["hasPremiumTrialFailed"] = this.hasPremiumTrialFailed !== undefined ? this.hasPremiumTrialFailed : null as any;
         data["isReconnectRequired"] = this.isReconnectRequired !== undefined ? this.isReconnectRequired : null as any;
         data["updaterStatus"] = this.updaterStatus ? this.updaterStatus.toJSON() : null as any;
         data["canDisconnect"] = this.canDisconnect !== undefined ? this.canDisconnect : null as any;
@@ -4979,6 +4979,10 @@ server sends changes a profile's choices with nobody asking. */
     logExists: boolean;
     /** Gets a value indicating whether the last connect was a diagnose, until the last error is cleared. */
     hasDiagnoseRequested: boolean;
+    /** Gets a value indicating whether the last connect was a premium trial
+(PremiumByTrial) that did not connect, so the UI offers a diagnose with its error and
+not the trial again; false while the app is not idle. */
+    hasPremiumTrialFailed: boolean;
     /** Gets a value indicating whether a changed setting needs a reconnect to apply, until the person clears it, connects or disconnects. */
     isReconnectRequired: boolean;
     /** Gets the updater's status, or null where the app has no updater. */

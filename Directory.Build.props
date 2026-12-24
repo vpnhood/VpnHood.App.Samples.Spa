@@ -4,7 +4,7 @@
 	     published packages, so what they get is exactly what a head outside that repo gets. The
 	     IP-location database follows its own repo's version line. -->
 	<PropertyGroup>
-		<VhPackageVersion>9.1.908</VhPackageVersion>
+		<VhPackageVersion>9.1.909</VhPackageVersion>
 		<VhIpLocationsPackageVersion>9.0.878</VhIpLocationsPackageVersion>
 	</PropertyGroup>
 

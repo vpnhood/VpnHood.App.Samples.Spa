@@ -79,8 +79,7 @@ public class AppController : ControllerBase, IAppApi
     }
 
     [HttpPost("diagnose")]
-    public Task Diagnose(Guid? vpnProfileId = null, string? serverLocation = null, 
-        ConnectPlanId planId = ConnectPlanId.Normal, CancellationToken cancellationToken = default)
+    public Task Diagnose(Guid? vpnProfileId = null, CancellationToken cancellationToken = default)
     {
         throw new SwaggerOnlyException();
     }
